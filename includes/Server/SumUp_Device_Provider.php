@@ -149,14 +149,15 @@ class SumUp_Device_Provider extends \WCPOS\WooCommercePOSPro\Payments\Device\Abs
 				$transaction = array();
 				$ranks = array(
 					'SUCCESSFUL' => 2,
-					'PENDING' => 1,
+					'FAILED'     => 0,
+					'CANCELLED'  => 0,
 				);
 				$best_rank = -1;
 				foreach ( $response['items'] ?? array( $response ) as $item ) {
 					// Only a singleton may omit the echoed ID; never select an uncorrelated list item.
 					if ( is_array( $item ) && ( $item['foreign_transaction_id'] ?? ( isset( $response['items'] ) ? null : $ref ) ) === $ref ) {
 						// Prefer a paid match, then an unsettled one; never take the first blindly.
-						$rank = $ranks[ $item['status'] ?? '' ] ?? 0;
+						$rank = $ranks[ $item['status'] ?? '' ] ?? 1;
 						if ( $rank > $best_rank ) {
 							$transaction = $item;
 							$best_rank = $rank;
