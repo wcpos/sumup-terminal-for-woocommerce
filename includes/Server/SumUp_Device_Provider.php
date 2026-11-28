@@ -160,13 +160,27 @@ class SumUp_Device_Provider extends \WCPOS\WooCommercePOSPro\Payments\Device\Abs
 	}
 
 	/**
-	 * Pro re-reads fetch after cancellation; this is not evidence that money was not taken.
+	 * Pro voids the row on 'final', so ask SumUp before answering.
+	 * Refuse to void a payment SumUp reports as taken; refund it instead.
+	 * If nothing is listed or the transaction ended without payment, the answer
+	 * is 'final': device intents create no SumUp checkout to deactivate.
+	 * A listed, unsettled transaction is 'requested'; polling determines the outcome.
 	 *
 	 * @param string $ref POS payment ID.
-	 * @return string No server-side action remains to cancel.
+	 * @return string|\WP_Error
 	 */
 	public function cancel( string $ref ) {
-		return 'final';
+		$fetched = $this->fetch( $ref );
+		if ( is_wp_error( $fetched ) ) {
+			return $fetched;
+		}
+		if ( 'completed' === $fetched['status'] ) {
+			return new \WP_Error( 'sumup_void_paid', __( 'SumUp reports this payment as taken, so it cannot be voided. Refund it instead.', 'sumup-terminal-for-woocommerce' ), array( 'status' => 409 ) );
+		}
+		if ( 'cancelled' === $fetched['status'] || ! array_key_exists( 'transaction_id', $fetched['provider_refs'] ) ) {
+			return 'final';
+		}
+		return 'requested';
 	}
 
 	/**
