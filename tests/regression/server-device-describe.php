@@ -36,8 +36,9 @@ $error = $provider->bootstrap( $gateway, array() );
 expect( is_wp_error( $error ) && 'sumup_affiliate_missing' === $error->get_error_code() && 409 === $error->get_error_data()['status'], 'missing affiliate refuses bootstrap' );
 $requests = array();
 expect( array( 'ref' => 'payment:123', 'handoff' => array( 'foreign_transaction_id' => 'payment:123' ) ) === $provider->create_intent( array( 'id' => 'payment:123' ), array() ), 'intent correlates the SDK checkout' );
-expect( 'final' === $provider->cancel( 'payment:123' ) && 1 === count( $requests ), 'cancel looks the payment up at SumUp first' );
+expect( 'requested' === $provider->cancel( 'payment:123' ) && 1 === count( $requests ), 'cancel looks the payment up at SumUp first; nothing listed is requested' );
 $requests = array();
+$transients = array(); // The recorded void would otherwise conclude nothing here, but keep fetch() below independent of it.
 $error = $provider->capture( 'payment:123' );
 expect( is_wp_error( $error ) && 'wcpos_capture_mode_unsupported' === $error->get_error_code() && 501 === $error->get_error_data()['status'], 'capture remains unsupported' );
 $pending = $provider->fetch( 'payment:123' );
