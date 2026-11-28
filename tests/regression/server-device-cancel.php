@@ -35,6 +35,11 @@ foreach ( array( array( 'FAILED', 'SUCCESSFUL' ), array( 'SUCCESSFUL', 'FAILED' 
 }
 $transactions->result = array( 'items' => array( $matched( 'FAILED' ), $matched( 'PENDING' ) ) );
 expect( 'in_progress' === $provider->fetch( 'payment:123' )['status'] && 'requested' === $provider->cancel( 'payment:123' ), 'FAILED then PENDING is unsettled, never final' );
+// An unrecognised status is unsettled, not ended, whatever order SumUp lists it in.
+foreach ( array( array( 'FAILED', 'UNKNOWN' ), array( 'UNKNOWN', 'CANCELLED' ) ) as $order ) {
+	$transactions->result = array( 'items' => array_map( $matched, $order ) );
+	expect( 'requested' === $provider->cancel( 'payment:123' ), implode( ',', $order ) . ': an unknown match is never final' );
+}
 $transients = array();
 
 // Ended without money at SumUp: final.
