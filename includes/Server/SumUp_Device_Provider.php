@@ -14,6 +14,14 @@ use WCPOS\WooCommercePOS\SumUpTerminal\Services\RefundClient as Refund_Client;
 
 /** The app drives the reader; only SumUp REST observations report money outcomes. */
 class SumUp_Device_Provider extends \WCPOS\WooCommercePOSPro\Payments\Device\Abstract_Device_Provider_Adapter {
+	/**
+	 * How long after the store's void an empty foreign-ID lookup is trusted as "no money taken".
+	 * The app drives the reader, so a tap made just before the void can still be on its way to
+	 * SumUp's transaction lookup; SumUp documents no delay for that (checked 2026-11-28), so two
+	 * minutes, as for the server adapter's unanswered checkout. A listed transaction always wins.
+	 */
+	public const VOID_LISTING_GRACE_SECONDS = 120;
+
 	/** Transaction transport.
 	 *
 	 * @var TransactionService
@@ -139,11 +147,20 @@ class SumUp_Device_Provider extends \WCPOS\WooCommercePOSPro\Payments\Device\Abs
 					return $response;
 				}
 				$transaction = array();
+				$ranks = array(
+					'SUCCESSFUL' => 2,
+					'PENDING' => 1,
+				);
+				$best_rank = -1;
 				foreach ( $response['items'] ?? array( $response ) as $item ) {
 					// Only a singleton may omit the echoed ID; never select an uncorrelated list item.
 					if ( is_array( $item ) && ( $item['foreign_transaction_id'] ?? ( isset( $response['items'] ) ? null : $ref ) ) === $ref ) {
-						$transaction = $item;
-						break;
+						// Prefer a paid match, then an unsettled one; never take the first blindly.
+						$rank = $ranks[ $item['status'] ?? '' ] ?? 0;
+						if ( $rank > $best_rank ) {
+							$transaction = $item;
+							$best_rank = $rank;
+						}
 					}
 				}
 				$result = SumUp_Server_Provider::normalize( $transaction );
@@ -154,6 +171,13 @@ class SumUp_Device_Provider extends \WCPOS\WooCommercePOSPro\Payments\Device\Abs
 					$result['provider_refs']['transaction_code'] = $transaction['transaction_code'] ?? null;
 				}
 				$result['failure_reason'] = null;
+				if ( ! $transaction ) {
+					// A missing void record never concludes an unlisted payment.
+					$recorded = get_transient( self::void_key( $ref ) );
+					if ( is_numeric( $recorded ) && time() - (int) $recorded >= self::VOID_LISTING_GRACE_SECONDS ) {
+						$result['status'] = 'cancelled';
+					}
+				}
 				return $result;
 			}
 		);
@@ -162,8 +186,8 @@ class SumUp_Device_Provider extends \WCPOS\WooCommercePOSPro\Payments\Device\Abs
 	/**
 	 * Pro voids the row on 'final', so ask SumUp before answering.
 	 * Refuse to void a payment SumUp reports as taken; refund it instead.
-	 * If nothing is listed or the transaction ended without payment, the answer
-	 * is 'final': device intents create no SumUp checkout to deactivate.
+	 * A transaction that ended without payment is 'final'. If nothing is listed, the void is
+	 * recorded and 'requested'; fetch() concludes it once the window has passed since the void.
 	 * A listed, unsettled transaction is 'requested'; polling determines the outcome.
 	 *
 	 * @param string $ref POS payment ID.
@@ -177,10 +201,25 @@ class SumUp_Device_Provider extends \WCPOS\WooCommercePOSPro\Payments\Device\Abs
 		if ( 'completed' === $fetched['status'] ) {
 			return new \WP_Error( 'sumup_void_paid', __( 'SumUp reports this payment as taken, so it cannot be voided. Refund it instead.', 'sumup-terminal-for-woocommerce' ), array( 'status' => 409 ) );
 		}
-		if ( 'cancelled' === $fetched['status'] || ! array_key_exists( 'transaction_id', $fetched['provider_refs'] ) ) {
+		if ( 'cancelled' === $fetched['status'] ) {
 			return 'final';
 		}
+		if ( ! array_key_exists( 'transaction_id', $fetched['provider_refs'] ) ) {
+			if ( ! is_numeric( get_transient( self::void_key( $ref ) ) ) && ! set_transient( self::void_key( $ref ), time(), DAY_IN_SECONDS ) ) {
+				return new \WP_Error( 'sumup_void_unrecorded', __( 'The void could not be recorded. Try again.', 'sumup-terminal-for-woocommerce' ), array( 'status' => 503 ) );
+			}
+		}
 		return 'requested';
+	}
+
+	/**
+	 * Transient key holding the time the store voided this device payment.
+	 *
+	 * @param string $ref POS payment ID.
+	 * @return string
+	 */
+	private static function void_key( string $ref ): string {
+		return 'wcpos_sumup_device_void_' . md5( $ref );
 	}
 
 	/**
