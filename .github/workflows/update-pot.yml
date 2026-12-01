@@ -33,10 +33,6 @@ jobs:
           # 2.12.0 is the last version that installed here.
           tools: composer, wp-cli:2.12.0
 
-      - name: Install dependencies
-        run: |
-          wp package install wp-cli/i18n-command:2.2.8
-
       - name: Update POT file
         run: wp i18n make-pot . languages/sumup-terminal-for-woocommerce.pot --domain=sumup-terminal-for-woocommerce --slug=sumup-terminal-for-woocommerce --package-name="WooCommerce POS Email Invoice Gateway" --headers="{\"Report-Msgid-Bugs-To\":\"https://github.com/wcpos/email-invoice-gateway/issues\"}"
 
