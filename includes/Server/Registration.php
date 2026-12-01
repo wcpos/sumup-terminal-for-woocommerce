@@ -43,7 +43,7 @@ final class Registration {
 						return $mode_keys;
 					}
 					$connection = Settings::get_wcpos_connection();
-					return array_values(
+					$allowed    = array_values(
 						array_filter(
 							(array) $mode_keys,
 							static function ( $mode_key ) use ( $connection ): bool {
@@ -51,6 +51,8 @@ final class Registration {
 							}
 						)
 					);
+					// An empty set makes Free fall back to webview; with no match, keep the modes as offered.
+					return $allowed ? $allowed : $mode_keys;
 				},
 				20,
 				2

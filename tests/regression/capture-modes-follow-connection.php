@@ -62,6 +62,11 @@ if ( $GLOBALS['without_device_contract'] ) {
 	$sumup_callback = $later_callbacks[0][0];
 	expect( array( 'server', 'device' ) === $sumup_callback( array( 'server', 'device' ), null ), 'non-gateway keeps its input' );
 
+	$options[ $setting ]['wcpos_connection'] = 'device';
+	expect( array( 'server' ) === $sumup_callback( array( 'server' ), $gateway ), 'Bluetooth keeps the offered server mode when device is absent' );
+	$options[ $setting ]['wcpos_connection'] = 'bogus';
+	expect( array( 'server', 'device' ) === $sumup_callback( array( 'server', 'device' ), $gateway ), 'unknown connection keeps both offered modes' );
+
 	add_filter( $hook, static function () { return array( 'server:sumup', 'device:sumup' ); }, 10 );
 	$options[ $setting ]['wcpos_connection'] = 'device';
 	expect( array( 'device:sumup' ) === apply_filters( $hook, array( 'server' ), $gateway ), 'Bluetooth preserves its provider-scoped key' );
