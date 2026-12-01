@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.0.1
+
+- Cancelling a Bluetooth reader payment from the till now checks with SumUp first. If the customer has already paid, the till does not cancel the sale. It tells you to refund it instead, so a sale can no longer show as cancelled while the customer's card was charged.
+- If you cancel just as the customer taps their card, the till now gives SumUp up to two minutes to show the payment before it counts the sale as cancelled. If SumUp shows the payment went through, the sale stays paid.
+- When **POS connection** is set to **Bluetooth reader**, the tills now use the Bluetooth reader for SumUp payments instead of trying the cloud Solo. The **Pair a New Reader** box on the settings page now shows only when **POS connection** is **Solo over the cloud**.
+
 ## 2.0.0
 
 - A POS result delivery must carry the token its checkout's result URL was given, and its transaction must belong to that payment, before it can capture: a replayed or forged delivery naming another payment is acknowledged and ignored, and the poll settles the payment. Checkouts started on an earlier 2.0 beta have no token and settle by poll.
