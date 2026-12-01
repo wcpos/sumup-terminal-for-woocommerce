@@ -31,9 +31,30 @@ final class Registration {
 		}
 		if ( ! self::$registered ) {
 			wcpos_pro_register_server_provider( Settings::GATEWAY_ID, SumUp_Server_Provider::class );
-			if ( 'device' === Settings::get_wcpos_connection() && function_exists( 'wcpos_pro_register_device_provider' ) ) {
+			if ( function_exists( 'wcpos_pro_register_device_provider' ) ) {
 				wcpos_pro_register_device_provider( Settings::GATEWAY_ID, SumUp_Device_Provider::class );
 			}
+			// Both adapters stay registered to refund their own earlier rows. After Pro's server-first
+			// answer at priority 10, offer tills only the connection the store allows for payment.
+			add_filter(
+				'wcpos_payment_method_capture_modes',
+				static function ( $mode_keys, $gateway ) {
+					if ( ! $gateway instanceof \WC_Payment_Gateway || Settings::GATEWAY_ID !== $gateway->id ) {
+						return $mode_keys;
+					}
+					$connection = Settings::get_wcpos_connection();
+					return array_values(
+						array_filter(
+							(array) $mode_keys,
+							static function ( $mode_key ) use ( $connection ): bool {
+								return is_string( $mode_key ) && explode( ':', $mode_key, 2 )[0] === $connection;
+							}
+						)
+					);
+				},
+				20,
+				2
+			);
 			self::$registered = true;
 		}
 		return true;

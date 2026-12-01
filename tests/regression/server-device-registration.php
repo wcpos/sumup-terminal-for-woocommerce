@@ -8,6 +8,9 @@ use WCPOS\WooCommercePOS\SumUpTerminal\Server\SumUp_Device_Provider;
 use WCPOS\WooCommercePOS\SumUpTerminal\Settings;
 function wcpos_pro_requires( $version ) { return true; }
 function wcpos_pro_register_server_provider( $gateway, $class ) { $GLOBALS['registered'][] = array( $gateway, $class ); }
+if ( ! function_exists( 'add_filter' ) ) {
+	function add_filter( $hook, $callback, $priority = 10, $args = 1 ) { $GLOBALS['hooks'][ $hook ][ $priority ][] = $callback; }
+}
 expect( method_exists( Settings::class, 'get_wcpos_connection' ), 'connection setting is missing' );
 $registration = new ReflectionProperty( Registration::class, 'registered' );
 if ( PHP_VERSION_ID < 80100 ) { $registration->setAccessible( true ); }
@@ -24,8 +27,8 @@ foreach ( array( array( array(), 'server' ), array( array( 'default_reader' => '
 	$registration->setValue( null, false );
 	expect( Registration::register() && Registration::register(), 'registration succeeds repeatedly' );
 	expect( array( array( Settings::GATEWAY_ID, SumUp_Server_Provider::class ) ) === $registered, 'server always registered exactly once' );
-	$expected = 'device' === $case[1] && ! $GLOBALS['without_device_contract'] ? array( array( Settings::GATEWAY_ID, SumUp_Device_Provider::class ) ) : array();
-	expect( $expected === $device_registered, 'device registered only when selected and contract available' );
+	$expected = $GLOBALS['without_device_contract'] ? array() : array( array( Settings::GATEWAY_ID, SumUp_Device_Provider::class ) );
+	expect( $expected === $device_registered, 'device registered exactly once whenever the contract is available, whatever the connection' );
 	expect( $before === $options, 'mode selection performs no migrations or option writes' );
 }
 echo "server-device-registration ok\n";

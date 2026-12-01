@@ -654,6 +654,10 @@ class Gateway extends WC_Payment_Gateway {
 			$readers = $this->reader_service->get_all();
 
 			if ( ! $readers || empty( $readers ) ) {
+				// Cloud API pairing is for the cloud connection only; Bluetooth readers connect from the POS app.
+				if ( 'server' !== Settings::get_wcpos_connection() ) {
+					return '';
+				}
 				$actions = '<div id="sumup-pair-reader-form" style="margin-top: 10px;">';
 				$actions .= '<h4>' . __( 'Pair a New Reader', 'sumup-terminal-for-woocommerce' ) . '</h4>';
 				$actions .= '<p>' . __( 'To pair your Solo reader:', 'sumup-terminal-for-woocommerce' ) . '</p>';
