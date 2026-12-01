@@ -29,11 +29,9 @@ jobs:
         uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # v2
         with:
           php-version: "7.3"
-          tools: composer, wp-cli
-
-      - name: Install dependencies
-        run: |
-          wp package install wp-cli/i18n-command:2.2.8
+          # wp-cli pinned: the latest wp-cli stopped installing on PHP 7.3 in late Nov 2026;
+          # 2.12.0 is the last version that installed here.
+          tools: composer, wp-cli:2.12.0
 
       - name: Update POT file
         run: wp i18n make-pot . languages/sumup-terminal-for-woocommerce.pot --domain=sumup-terminal-for-woocommerce --slug=sumup-terminal-for-woocommerce --package-name="WooCommerce POS Email Invoice Gateway" --headers="{\"Report-Msgid-Bugs-To\":\"https://github.com/wcpos/email-invoice-gateway/issues\"}"
@@ -42,7 +40,8 @@ jobs:
         id: git-diff
         run: |
           # Extract the current and previous versions of the .pot file
-          git show HEAD:languages/sumup-terminal-for-woocommerce.pot > old.pot
+          # (the POT may not be committed yet: a missing one counts as empty, so it gets committed)
+          git show HEAD:languages/sumup-terminal-for-woocommerce.pot > old.pot 2>/dev/null || : > old.pot
           tail -n +16 languages/sumup-terminal-for-woocommerce.pot > new-trimmed.pot
           tail -n +16 old.pot > old-trimmed.pot
 
