@@ -1,0 +1,574 @@
+# Copyright (C) 2026 kilbot
+# This file is distributed under the GPL v2 or later.
+msgid ""
+msgstr ""
+"Project-Id-Version: WooCommerce POS Email Invoice Gateway 2.0.0\n"
+"Report-Msgid-Bugs-To: https://github.com/wcpos/email-invoice-gateway/issues\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"POT-Creation-Date: 2026-12-01T22:43:23+00:00\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"X-Generator: WP-CLI 2.12.0\n"
+"X-Domain: sumup-terminal-for-woocommerce\n"
+
+#. Plugin Name of the plugin
+#: sumup-terminal-for-woocommerce.php
+msgid "SumUp Terminal for WooCommerce"
+msgstr ""
+
+#. Description of the plugin
+#: sumup-terminal-for-woocommerce.php
+msgid "Adds SumUp Terminal support to WooCommerce for in-person payments."
+msgstr ""
+
+#. Author of the plugin
+#: sumup-terminal-for-woocommerce.php
+msgid "kilbot"
+msgstr ""
+
+#. Author URI of the plugin
+#: sumup-terminal-for-woocommerce.php
+msgid "https://kilbot.com/"
+msgstr ""
+
+#: includes/Abstracts/SumUpErrorHandler.php:51
+#, php-format
+msgid "SumUp Authentication Error: %s. Please check your App ID, App Secret, and Authorization Code."
+msgstr ""
+
+#: includes/Abstracts/SumUpErrorHandler.php:83
+#, php-format
+msgid "SumUp Response Error (%1$s): %2$s"
+msgstr ""
+
+#: includes/Abstracts/SumUpErrorHandler.php:110
+#, php-format
+msgid "SumUp SDK Error: %s. Please contact support if this persists."
+msgstr ""
+
+#: includes/Abstracts/SumUpErrorHandler.php:128
+msgid "An unexpected error occurred."
+msgstr ""
+
+#: includes/AjaxHandler.php:40
+#: includes/AjaxHandler.php:84
+msgid "Security check failed"
+msgstr ""
+
+#: includes/AjaxHandler.php:45
+#: includes/AjaxHandler.php:89
+msgid "Insufficient permissions"
+msgstr ""
+
+#: includes/AjaxHandler.php:52
+msgid "Pairing code is required"
+msgstr ""
+
+#. translators: %s: reader pairing code shown on the SumUp terminal.
+#: includes/AjaxHandler.php:57
+#, php-format
+msgid "WCPOS Reader %s"
+msgstr ""
+
+#: includes/AjaxHandler.php:68
+msgid "Reader paired successfully"
+msgstr ""
+
+#: includes/AjaxHandler.php:70
+#: includes/AjaxHandler.php:74
+msgid "Failed to pair reader. Please check the pairing code and try again."
+msgstr ""
+
+#: includes/AjaxHandler.php:95
+msgid "Reader ID is required"
+msgstr ""
+
+#: includes/AjaxHandler.php:103
+msgid "Reader unpaired successfully"
+msgstr ""
+
+#: includes/AjaxHandler.php:105
+#: includes/AjaxHandler.php:109
+msgid "Failed to unpair reader"
+msgstr ""
+
+#: includes/AjaxHandler.php:277
+#, php-format
+msgid "SumUp checkout status updated to: %s"
+msgstr ""
+
+#: includes/AjaxHandler.php:324
+#, php-format
+msgid "SumUp transaction status updated to: %s"
+msgstr ""
+
+#: includes/AjaxHandler.php:327
+#, php-format
+msgid "Transaction ID: %s"
+msgstr ""
+
+#: includes/AjaxHandler.php:384
+msgid "Payment completed from the SumUp result for an attempt started on the previous order-pay panel."
+msgstr ""
+
+#: includes/Gateway.php:49
+#: includes/Gateway.php:100
+msgid "SumUp Terminal"
+msgstr ""
+
+#: includes/Gateway.php:50
+msgid "Accept in-person payments using SumUp Terminal."
+msgstr ""
+
+#: includes/Gateway.php:97
+msgid "Title"
+msgstr ""
+
+#: includes/Gateway.php:99
+msgid "The title displayed to customers during checkout."
+msgstr ""
+
+#: includes/Gateway.php:103
+msgid "Description"
+msgstr ""
+
+#: includes/Gateway.php:105
+msgid "The description displayed to customers during checkout."
+msgstr ""
+
+#: includes/Gateway.php:106
+msgid "Pay in person using SumUp Terminal."
+msgstr ""
+
+#: includes/Gateway.php:109
+msgid "SumUp API Key"
+msgstr ""
+
+#: includes/Gateway.php:111
+msgid "Your SumUp API Key from the Developer Portal."
+msgstr ""
+
+#: includes/Gateway.php:118
+msgid "Affiliate App ID"
+msgstr ""
+
+#: includes/Gateway.php:120
+msgid "For POS server checkout, enter the App ID from <a href=\"https://developer.sumup.com/tools/authorization/affiliate-keys/\">SumUp Affiliate Keys</a>."
+msgstr ""
+
+#: includes/Gateway.php:124
+msgid "Affiliate Key"
+msgstr ""
+
+#: includes/Gateway.php:126
+msgid "Required for Bluetooth readers (the POS app starts SumUp's SDK with it); optional for Solo over the cloud. Enter the matching key from <a href=\"https://developer.sumup.com/tools/authorization/affiliate-keys/\">SumUp Affiliate Keys</a>."
+msgstr ""
+
+#: includes/Gateway.php:130
+msgid "POS connection"
+msgstr ""
+
+#: includes/Gateway.php:135
+msgid "Bluetooth reader (the POS app drives the reader: Solo Lite, Solo, Air)"
+msgstr ""
+
+#: includes/Gateway.php:136
+msgid "Solo over the cloud (the store drives the reader)"
+msgstr ""
+
+#: includes/Gateway.php:140
+msgid "Choose whether the POS app connects by Bluetooth or the store connects to a Solo over the cloud."
+msgstr ""
+
+#: includes/Gateway.php:143
+msgid "Offline card payments"
+msgstr ""
+
+#: includes/Gateway.php:145
+msgid "Let a Bluetooth Solo or Solo Lite take card payments while the POS is offline."
+msgstr ""
+
+#. translators: %s: documentation URL.
+#: includes/Gateway.php:148
+#, php-format
+msgid "Offline payments are approved by the reader and can be declined when they upload; your business carries that risk. SumUp must enable them on your account first. <a href=\"%s\">Learn more</a>"
+msgstr ""
+
+#: includes/Gateway.php:156
+msgid "Lock terminal selection"
+msgstr ""
+
+#: includes/Gateway.php:158
+msgid "Cashiers cannot change the terminal at checkout."
+msgstr ""
+
+#: includes/Gateway.php:159
+msgid "Requires a default terminal."
+msgstr ""
+
+#: includes/Gateway.php:164
+msgid "Checkout debug logs"
+msgstr ""
+
+#: includes/Gateway.php:166
+msgid "Show detailed SumUp payment logs at checkout."
+msgstr ""
+
+#: includes/Gateway.php:167
+msgid "Off by default. Enable when gathering logs for support. Payment activity is always recorded in WooCommerce → Status → Logs."
+msgstr ""
+
+#: includes/Gateway.php:185
+msgid "Default terminal"
+msgstr ""
+
+#: includes/Gateway.php:187
+msgid "Terminal used by default at POS checkout."
+msgstr ""
+
+#: includes/Gateway.php:192
+msgid "— Select a terminal —"
+msgstr ""
+
+#: includes/Gateway.php:208
+msgid "Enabled terminals"
+msgstr ""
+
+#: includes/Gateway.php:213
+msgid "Limit POS terminal choices, or leave empty to allow all terminals."
+msgstr ""
+
+#: includes/Gateway.php:295
+msgid "Requires WooCommerce POS Pro 2.0.0 or newer."
+msgstr ""
+
+#. translators: %s: result webhook URL pattern, with a payment row placeholder.
+#: includes/Gateway.php:298
+#, php-format
+msgid "Enabled — result webhook: %s"
+msgstr ""
+
+#: includes/Gateway.php:300
+msgid "WooCommerce POS checkout"
+msgstr ""
+
+#: includes/Gateway.php:307
+msgid "Connection Status"
+msgstr ""
+
+#: includes/Gateway.php:319
+msgid "SumUp API Setup"
+msgstr ""
+
+#: includes/Gateway.php:322
+msgid "To connect your SumUp account, follow these simple steps:"
+msgstr ""
+
+#: includes/Gateway.php:324
+msgid "Step 1: Get Your API Key"
+msgstr ""
+
+#: includes/Gateway.php:326
+msgid "Go to the SumUp Developer Portal"
+msgstr ""
+
+#: includes/Gateway.php:327
+msgid "Navigate to Account → API Keys"
+msgstr ""
+
+#: includes/Gateway.php:328
+msgid "Generate a new API key"
+msgstr ""
+
+#: includes/Gateway.php:329
+msgid "Copy and paste your API key into the field above"
+msgstr ""
+
+#: includes/Gateway.php:334
+msgid "SumUp Developer Portal"
+msgstr ""
+
+#: includes/Gateway.php:339
+msgid "Testing vs Live:"
+msgstr ""
+
+#: includes/Gateway.php:340
+msgid "SumUp uses separate accounts for testing and live payments. Create a test account in the \"Test Profiles\" section for testing, then switch to your live account API key for production."
+msgstr ""
+
+#: includes/Gateway.php:463
+msgid "Are you sure you want to unpair this reader?"
+msgstr ""
+
+#: includes/Gateway.php:464
+msgid "This will register a webhook with SumUp for payment notifications. Continue?"
+msgstr ""
+
+#: includes/Gateway.php:465
+msgid "Reader unpaired successfully!"
+msgstr ""
+
+#: includes/Gateway.php:466
+msgid "Failed to unpair reader:"
+msgstr ""
+
+#: includes/Gateway.php:467
+msgid "Webhook configured successfully!"
+msgstr ""
+
+#: includes/Gateway.php:468
+msgid "Failed to configure webhook:"
+msgstr ""
+
+#: includes/Gateway.php:469
+msgid "Unknown error"
+msgstr ""
+
+#: includes/Gateway.php:470
+msgid "Network error occurred"
+msgstr ""
+
+#: includes/Gateway.php:497
+msgid "API Key Required"
+msgstr ""
+
+#: includes/Gateway.php:497
+msgid "Enter your SumUp API Key above to connect to SumUp."
+msgstr ""
+
+#: includes/Gateway.php:504
+msgid "Connection Failed"
+msgstr ""
+
+#: includes/Gateway.php:504
+msgid "Unable to connect to SumUp. Please check your API key."
+msgstr ""
+
+#: includes/Gateway.php:511
+msgid "Connected to SumUp"
+msgstr ""
+
+#: includes/Gateway.php:511
+msgid "API key is valid and ready to process payments."
+msgstr ""
+
+#: includes/Gateway.php:541
+msgid "SumUp SDK Status"
+msgstr ""
+
+#: includes/Gateway.php:544
+msgid "Terminal API Client"
+msgstr ""
+
+#: includes/Gateway.php:619
+msgid "Merchant Profile Error"
+msgstr ""
+
+#: includes/Gateway.php:619
+msgid "Unable to retrieve merchant profile information."
+msgstr ""
+
+#: includes/Gateway.php:633
+#: includes/Gateway.php:689
+#: includes/Gateway.php:690
+msgid "Unknown"
+msgstr ""
+
+#: includes/Gateway.php:637
+#: includes/Gateway.php:638
+#: includes/Gateway.php:691
+#: includes/Gateway.php:692
+msgid "N/A"
+msgstr ""
+
+#: includes/Gateway.php:640
+msgid "Merchant:"
+msgstr ""
+
+#: includes/Gateway.php:641
+msgid "Merchant Code:"
+msgstr ""
+
+#: includes/Gateway.php:642
+msgid "Country:"
+msgstr ""
+
+#: includes/Gateway.php:644
+msgid "Merchant Information"
+msgstr ""
+
+#: includes/Gateway.php:662
+msgid "Pair a New Reader"
+msgstr ""
+
+#: includes/Gateway.php:663
+#: includes/Gateway.php:743
+msgid "To pair your Solo reader:"
+msgstr ""
+
+#: includes/Gateway.php:665
+#: includes/Gateway.php:724
+#: includes/Gateway.php:745
+msgid "Turn on the reader (do not log in)"
+msgstr ""
+
+#: includes/Gateway.php:666
+#: includes/Gateway.php:725
+#: includes/Gateway.php:746
+msgid "Open menu → Connections → Cloud API (last in the list) → Connect. If Cloud API is not shown, log out of your SumUp account on the reader, then check the menu again."
+msgstr ""
+
+#: includes/Gateway.php:667
+#: includes/Gateway.php:726
+#: includes/Gateway.php:747
+msgid "Enter the pairing code below:"
+msgstr ""
+
+#: includes/Gateway.php:670
+#: includes/Gateway.php:729
+#: includes/Gateway.php:750
+msgid "Enter pairing code"
+msgstr ""
+
+#: includes/Gateway.php:671
+#: includes/Gateway.php:730
+#: includes/Gateway.php:751
+msgid "Pair Reader"
+msgstr ""
+
+#: includes/Gateway.php:676
+msgid "No Readers Configured"
+msgstr ""
+
+#: includes/Gateway.php:676
+msgid "You need to pair a Solo reader to accept in-person payments."
+msgstr ""
+
+#: includes/Gateway.php:688
+msgid "Unnamed Reader"
+msgstr ""
+
+#: includes/Gateway.php:701
+msgid "Status:"
+msgstr ""
+
+#: includes/Gateway.php:704
+msgid "Model:"
+msgstr ""
+
+#: includes/Gateway.php:705
+msgid "Serial:"
+msgstr ""
+
+#: includes/Gateway.php:706
+msgid "Paired:"
+msgstr ""
+
+#: includes/Gateway.php:707
+msgid "ID:"
+msgstr ""
+
+#: includes/Gateway.php:712
+msgid "Unpair Reader"
+msgstr ""
+
+#: includes/Gateway.php:721
+msgid "Pair Additional Reader"
+msgstr ""
+
+#: includes/Gateway.php:722
+msgid "To pair another Solo reader:"
+msgstr ""
+
+#. translators: %d: number of connected readers.
+#: includes/Gateway.php:738
+msgid "Readers Configured"
+msgstr ""
+
+#. translators: %d: number of connected readers.
+#: includes/Gateway.php:738
+#, php-format
+msgid "%d reader is configured and ready."
+msgid_plural "%d readers are configured and ready."
+msgstr[0] ""
+msgstr[1] ""
+
+#: includes/Gateway.php:742
+msgid "Pair a Reader"
+msgstr ""
+
+#: includes/Gateway.php:756
+msgid "Reader Status Error"
+msgstr ""
+
+#: includes/Gateway.php:756
+msgid "Unable to check reader status. You can still try pairing a reader."
+msgstr ""
+
+#: includes/Gateway.php:780
+msgid "Enter your SumUp API Key from the Developer Portal."
+msgstr ""
+
+#: includes/Gateway.php:786
+msgid "API key is valid and connected."
+msgstr ""
+
+#: includes/Gateway.php:789
+msgid "API key is invalid. Please check your key."
+msgstr ""
+
+#: includes/Legacy_Adoption.php:312
+msgid "SumUp recorded a successful card payment for this order on the previous order-pay panel, but SumUp could not confirm it when asked. Check the transaction in the SumUp dashboard before taking payment again."
+msgstr ""
+
+#: includes/Server/SumUp_Device_Provider.php:113
+msgid "A store administrator must enter a SumUp Affiliate Key in the gateway settings to use a Bluetooth reader."
+msgstr ""
+
+#: includes/Server/SumUp_Device_Provider.php:203
+msgid "SumUp reports this payment as taken, so it cannot be voided. Refund it instead."
+msgstr ""
+
+#: includes/Server/SumUp_Device_Provider.php:210
+msgid "The void could not be recorded. Try again."
+msgstr ""
+
+#: includes/Server/SumUp_Server_Provider.php:165
+msgid "Order not found."
+msgstr ""
+
+#: includes/Services/ReaderService.php:127
+#, php-format
+msgid "Order #%s"
+msgstr ""
+
+#: includes/Services/SdkAvailability.php:26
+msgid "This site is using the official SumUp PHP SDK for supported Terminal API operations."
+msgstr ""
+
+#. translators: 1: current PHP version.
+#: includes/Services/SdkAvailability.php:32
+#, php-format
+msgid "Your server is running PHP %1$s. The official SumUp PHP SDK requires PHP 8.2 or newer, so this plugin is using its WordPress HTTP compatibility client. Payments can still work normally. Upgrade to PHP 8.2+ to use the official SumUp SDK integration."
+msgstr ""
+
+#: includes/Services/SdkAvailability.php:37
+msgid "The official SumUp PHP SDK is not bundled in this build, so this plugin is using its WordPress HTTP compatibility client. Payments can still work normally."
+msgstr ""
+
+#. translators: 1: required PHP version, 2: current PHP version.
+#: sumup-terminal-for-woocommerce.php:83
+#, php-format
+msgid "SumUp Terminal for WooCommerce requires PHP %1$s or newer. Your server is running PHP %2$s."
+msgstr ""
+
+#: sumup-terminal-for-woocommerce.php:88
+msgid "Plugin activation failed"
+msgstr ""
+
+#: sumup-terminal-for-woocommerce.php:104
+msgid "SumUp Terminal for WooCommerce needs WooCommerce POS Pro 2.0.0 or newer."
+msgstr ""
