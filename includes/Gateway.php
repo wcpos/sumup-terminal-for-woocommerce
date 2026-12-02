@@ -20,6 +20,9 @@ use WCPOS\WooCommercePOS\SumUpTerminal\Services\SdkAvailability;
 class Gateway extends WC_Payment_Gateway {
 	use Abstracts\SumUpErrorHandler; // Include the SumUp error handler trait.
 
+	/** The WCPOS app's Android package and iOS bundle ID; SumUp accepts an affiliate key only from an app listed among its Application identifiers. */
+	const WCPOS_APP_ID = 'com.wcpos.main';
+
 	/**
 	 * The SumUp API Key.
 	 *
@@ -117,13 +120,21 @@ class Gateway extends WC_Payment_Gateway {
 			'affiliate_app_id' => array(
 				'title' => __( 'Affiliate App ID', 'sumup-terminal-for-woocommerce' ),
 				'type' => 'text',
-				'description' => __( 'For POS server checkout, enter the App ID from <a href="https://developer.sumup.com/tools/authorization/affiliate-keys/">SumUp Affiliate Keys</a>.', 'sumup-terminal-for-woocommerce' ),
+				'description' => sprintf(
+					/* translators: %s: the WCPOS app identifier. */
+					__( 'For Solo over the cloud, enter one of the Application identifiers listed on your key in <a href="https://developer.sumup.com/tools/authorization/affiliate-keys/">SumUp Affiliate Keys</a>. For a Bluetooth reader, that key must also list %s, the WCPOS app.', 'sumup-terminal-for-woocommerce' ),
+					'<code>' . self::WCPOS_APP_ID . '</code>'
+				),
 				'default' => '',
 			),
 			'affiliate_key' => array(
 				'title' => __( 'Affiliate Key', 'sumup-terminal-for-woocommerce' ),
 				'type' => 'password',
-				'description' => __( 'Required for Bluetooth readers (the POS app starts SumUp\'s SDK with it); optional for Solo over the cloud. Enter the matching key from <a href="https://developer.sumup.com/tools/authorization/affiliate-keys/">SumUp Affiliate Keys</a>.', 'sumup-terminal-for-woocommerce' ),
+				'description' => sprintf(
+					/* translators: %s: the WCPOS app identifier. */
+					__( 'Required for Bluetooth readers (the POS app starts SumUp\'s SDK with it); optional for Solo over the cloud. Enter a key from <a href="https://developer.sumup.com/tools/authorization/affiliate-keys/">SumUp Affiliate Keys</a>. For Bluetooth readers, the key\'s Application identifiers must include %s, or signing in to SumUp in the app fails.', 'sumup-terminal-for-woocommerce' ),
+					'<code>' . self::WCPOS_APP_ID . '</code>'
+				),
 				'default' => '',
 			),
 			'wcpos_connection' => array(
