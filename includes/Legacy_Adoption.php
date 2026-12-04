@@ -125,7 +125,7 @@ final class Legacy_Adoption {
 				static function () use ( $order_id, $ref ) {
 					// Read the order under the lock and repeat the checks on that copy, so a leg a
 					// till recorded meanwhile, or a new attempt, is kept out of the way.
-					$fresh = wc_get_order( (int) $order_id );
+					$fresh = self::storage_read( (int) $order_id );
 					if ( ! $fresh || self::is_adopted( $ref ) || self::action_ref( $fresh ) !== $ref || 'PENDING' !== strtoupper( (string) $fresh->get_meta( self::META_STATUS ) ) || $fresh->is_paid() || ! $fresh->needs_payment() ) {
 						return null;
 					}
@@ -327,13 +327,59 @@ final class Legacy_Adoption {
 		return self::with_order_lock(
 			$order_id,
 			static function () use ( $order_id, $handler ) {
-				$fresh = wc_get_order( $order_id );
+				$fresh = self::storage_read( $order_id );
 				if ( ! $fresh || self::is_adopted_order( $fresh ) ) {
 					return null;
 				}
 				return $handler->complete_recorded_attempt( $fresh );
 			}
 		);
+	}
+
+	/**
+	 * Read an order from storage, past this request's caches: a copy cached earlier in the
+	 * request (the adoption snapshot loads every candidate) would still show an order another
+	 * request has paid since as unpaid. Clears the post cache, the HPOS order cache and, when
+	 * HPOS data caching is on, its row and meta caches (the meta directly, since WooCommerce
+	 * skips it when the row delete fails), then re-reads the meta, which the posts store keeps
+	 * in a cache clean_post_cache() leaves alone. As stripe-terminal-for-woocommerce's
+	 * OrderCompletion::reload_order().
+	 *
+	 * @param int $order_id Order id.
+	 */
+	private static function storage_read( int $order_id ): ?\WC_Order {
+		if ( function_exists( 'clean_post_cache' ) ) {
+			clean_post_cache( $order_id );
+		}
+		if ( function_exists( 'wc_get_container' ) && class_exists( \Automattic\WooCommerce\Caches\OrderCache::class ) ) {
+			wc_get_container()->get( \Automattic\WooCommerce\Caches\OrderCache::class )->remove( $order_id );
+		}
+		if (
+			function_exists( 'wc_get_container' )
+			&& class_exists( \Automattic\WooCommerce\Utilities\OrderUtil::class )
+			&& method_exists( \Automattic\WooCommerce\Utilities\OrderUtil::class, 'custom_orders_table_datastore_cache_enabled' )
+			&& \Automattic\WooCommerce\Utilities\OrderUtil::custom_orders_table_datastore_cache_enabled()
+			&& class_exists( \Automattic\WooCommerce\Internal\DataStores\Orders\OrdersTableDataStore::class )
+		) {
+			$data_store = wc_get_container()->get( \Automattic\WooCommerce\Internal\DataStores\Orders\OrdersTableDataStore::class );
+			if ( method_exists( $data_store, 'clear_cached_data' ) ) {
+				$data_store->clear_cached_data( array( $order_id ) );
+			}
+			if ( class_exists( \Automattic\WooCommerce\Internal\DataStores\Orders\OrdersTableDataStoreMeta::class ) ) {
+				$meta_store = wc_get_container()->get( \Automattic\WooCommerce\Internal\DataStores\Orders\OrdersTableDataStoreMeta::class );
+				if ( method_exists( $meta_store, 'clear_cached_data' ) ) {
+					$meta_store->clear_cached_data( array( $order_id ) );
+				}
+			}
+		}
+		$order = wc_get_order( $order_id );
+		if ( ! $order instanceof \WC_Order ) {
+			return null;
+		}
+		if ( method_exists( $order, 'read_meta_data' ) ) {
+			$order->read_meta_data( true );
+		}
+		return $order;
 	}
 
 	/**

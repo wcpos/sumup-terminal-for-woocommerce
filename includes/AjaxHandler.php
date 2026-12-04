@@ -380,6 +380,14 @@ class AjaxHandler {
 			Logger::log( 'SumUp: success recorded for order ' . $order->get_id() . ' but the transaction lookup reports ' . $status . ', which is not final; it is asked again later.' );
 			return new \WP_Error( 'sutwc_lookup_unavailable', 'SumUp has not finalised the transaction yet.' );
 		}
+		// The pay-form submit that set the method never landed: claim the order for this gateway, so
+		// POS uses its order status in payment_complete(), refunds route here, and the order shows
+		// SumUp as its payment method. Claimed only here, at completion, as the siblings do.
+		if ( Settings::GATEWAY_ID !== $order->get_payment_method() || '' === (string) $order->get_payment_method_title() ) {
+			$settings = Settings::get_gateway_settings();
+			$order->set_payment_method( Settings::GATEWAY_ID );
+			$order->set_payment_method_title( ! empty( $settings['title'] ) ? $settings['title'] : __( 'SumUp Terminal', 'sumup-terminal-for-woocommerce' ) );
+		}
 		$order->payment_complete( $client_id );
 		$order->add_order_note( __( 'Payment completed from the SumUp result for an attempt started on the previous order-pay panel.', 'sumup-terminal-for-woocommerce' ) );
 		return true;
