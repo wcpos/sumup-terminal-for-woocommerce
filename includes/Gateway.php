@@ -161,6 +161,13 @@ class Gateway extends WC_Payment_Gateway {
 				),
 				'default' => 'no',
 			),
+			'tip_on_reader' => array(
+				'title' => __( 'Tips', 'sumup-terminal-for-woocommerce' ),
+				'type' => 'checkbox',
+				'label' => __( 'Ask for a tip on the reader', 'sumup-terminal-for-woocommerce' ),
+				'description' => __( 'For Bluetooth readers only; a tip the customer adds is recorded on the order as a Tip line.', 'sumup-terminal-for-woocommerce' ),
+				'default' => 'yes',
+			),
 			'default_reader' => $this->default_terminal_field(),
 			'allowed_readers' => $this->enabled_terminals_field(),
 			'lock_to_default' => array(

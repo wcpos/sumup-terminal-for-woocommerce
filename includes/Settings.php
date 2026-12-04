@@ -49,6 +49,15 @@ class Settings {
 		return 'yes' === ( self::get_gateway_settings()['offline_payments'] ?? 'no' );
 	}
 
+	/**
+	 * Whether a Bluetooth reader asks the customer for a tip. On unless the merchant saved it off,
+	 * so stores that took tips before this setting existed keep doing so (customer report, 2026-12-04:
+	 * a reader prompted for a tip although tipping was off in the merchant's SumUp account).
+	 */
+	public static function tip_on_reader(): bool {
+		return 'no' !== ( self::get_gateway_settings()['tip_on_reader'] ?? 'yes' );
+	}
+
 	/** Whether the installed WCPOS Pro carries the device-provider contract this adapter needs. */
 	public static function device_mode_available(): bool {
 		return \function_exists( 'wcpos_pro_register_device_provider' );
