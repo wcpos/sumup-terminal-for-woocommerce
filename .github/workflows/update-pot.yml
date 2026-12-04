@@ -34,7 +34,7 @@ jobs:
           tools: composer, wp-cli:2.12.0
 
       - name: Update POT file
-        run: wp i18n make-pot . languages/sumup-terminal-for-woocommerce.pot --domain=sumup-terminal-for-woocommerce --slug=sumup-terminal-for-woocommerce --package-name="WooCommerce POS Email Invoice Gateway" --headers="{\"Report-Msgid-Bugs-To\":\"https://github.com/wcpos/email-invoice-gateway/issues\"}"
+        run: wp i18n make-pot . languages/sumup-terminal-for-woocommerce.pot --domain=sumup-terminal-for-woocommerce --slug=sumup-terminal-for-woocommerce --package-name="SumUp Terminal for WooCommerce" --headers="{\"Report-Msgid-Bugs-To\":\"https://github.com/wcpos/sumup-terminal-for-woocommerce/issues\"}"
 
       - name: Check for changes
         id: git-diff
