@@ -23,6 +23,14 @@ foreach ( array( 'yes' => 'queue', 'no' => 'none', '' => 'none' ) as $setting =>
 	expect( $offline === $opted['hardware']['transports'][0]['offline'] && $offline === $opted['capabilities']['offline'], "offline opt-in '$setting' declares $offline" );
 }
 unset( $options['woocommerce_' . Settings::GATEWAY_ID . '_settings']['offline_payments'] );
+foreach ( array( 'no' => 'none', 'yes' => 'on_reader' ) as $setting => $tips ) {
+	$options['woocommerce_' . Settings::GATEWAY_ID . '_settings']['tip_on_reader'] = $setting;
+	$opted = $provider->describe( $gateway );
+	expect( $tips === $opted['hardware']['transports'][0]['tips'] && $tips === $opted['capabilities']['tips'], "tip setting '$setting' declares $tips" );
+}
+unset( $options['woocommerce_' . Settings::GATEWAY_ID . '_settings']['tip_on_reader'] );
+$unset = $provider->describe( $gateway );
+expect( 'on_reader' === $unset['hardware']['transports'][0]['tips'] && 'on_reader' === $unset['capabilities']['tips'], 'no stored tip setting keeps the reader tip prompt' );
 expect( array( 'handoff' => array( 'affiliate_key' => 'affiliate-test', 'merchant_code' => 'M123' ), 'expires_at' => null ) === $provider->bootstrap( $gateway, array() ), 'SDK bootstrap credentials' );
 foreach ( array( false, new WP_Error( 'unavailable', 'Unavailable' ), new RuntimeException( 'Unavailable' ) ) as $profile->result ) {
 	expect( null === $provider->describe( $gateway )['provider_data']['merchant_code'], 'unknown merchant is null' );

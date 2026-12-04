@@ -22,6 +22,7 @@ expect( 'select' === $fields['default_reader']['type'], 'loaded default is a sel
 expect( 'multiselect' === $fields['allowed_readers']['type'] && 'wc-enhanced-select' === $fields['allowed_readers']['class'], 'enhanced multiselect' );
 expect( 'checkbox' === $fields['lock_to_default']['type'], 'lock checkbox' );
 expect( 'checkbox' === $fields['offline_payments']['type'] && 'no' === $fields['offline_payments']['default'] && false !== strpos( $fields['offline_payments']['description'], 'docs.wcpos.com' ), 'offline opt-in is off by default and links its docs' );
+expect( 'checkbox' === $fields['tip_on_reader']['type'] && 'yes' === $fields['tip_on_reader']['default'], 'reader tip prompt is on by default' );
 expect( false !== strpos( $fields['affiliate_key']['description'], '<code>com.wcpos.main</code>' ) && false !== strpos( $fields['affiliate_app_id']['description'], '<code>com.wcpos.main</code>' ), 'both affiliate fields name the WCPOS app identifier' );
 expect( array( 'one' => 'Till (one)', 'two' => 'Virtual (two)' ) === $fields['allowed_readers']['options'], 'provider projection reused, including Virtual Solo' );
 $keys = array_keys( $fields );

@@ -75,6 +75,7 @@ class SumUp_Device_Provider extends \WCPOS\WooCommercePOSPro\Payments\Device\Abs
 	public function describe( \WC_Payment_Gateway $gateway ): array {
 		$affiliate = Settings::affiliate();
 		$offline = Settings::offline_payments() ? 'queue' : 'none';
+		$tips = Settings::tip_on_reader() ? 'on_reader' : 'none';
 		return array(
 			'hardware' => array(
 				'discovery' => 'sdk',
@@ -82,12 +83,12 @@ class SumUp_Device_Provider extends \WCPOS\WooCommercePOSPro\Payments\Device\Abs
 					array(
 						'transport' => 'bluetooth',
 						'offline' => $offline,
-						'tips' => 'on_reader',
+						'tips' => $tips,
 					),
 				),
 			),
 			'capabilities' => array(
-				'tips' => 'on_reader',
+				'tips' => $tips,
 				'offline' => $offline,
 				'refunds' => array(
 					'via' => 'provider',
