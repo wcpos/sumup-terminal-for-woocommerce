@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.0.2
+
+- New setting for Bluetooth readers: **Ask for a tip on the reader**. It is on by default, so nothing changes when you update. To stop the reader asking customers for a tip, untick it and save.
+- The help text under **Affiliate App ID** and **Affiliate Key** now names `com.wcpos.main`. A Bluetooth reader works only when your SumUp Affiliate Key lists this WCPOS app identifier.
+
 ## 2.0.1
 
 - Cancelling a Bluetooth reader payment from the till now checks with SumUp first. If the customer has already paid, the till does not cancel the sale. It tells you to refund it instead, so a sale can no longer show as cancelled while the customer's card was charged.
