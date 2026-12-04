@@ -102,7 +102,15 @@ function wc_get_order( $id ) {
 		return false;
 	}
 	$GLOBALS['evicted'][ $id ] = array();
-	return $GLOBALS['cache'][ $id ] = clone $GLOBALS['storage'][ $id ];
+	$copy = clone $GLOBALS['storage'][ $id ];
+	// The posts store keeps an order's meta in its own object cache, which clean_post_cache()
+	// leaves alone: a re-read serves the meta this request first loaded until read_meta_data( true ).
+	if ( isset( $GLOBALS['meta_cache'][ $id ] ) ) {
+		$copy->meta = $GLOBALS['meta_cache'][ $id ];
+	} else {
+		$GLOBALS['meta_cache'][ $id ] = $copy->meta;
+	}
+	return $GLOBALS['cache'][ $id ] = $copy;
 }
 // The adoption snapshot loads (and so caches) the PENDING attempts; then another request
 // may complete one before this request reads it again.
@@ -121,7 +129,7 @@ class WC_Order {
 	public function get_id() { return 42; }
 	public function get_meta( $key ) { return $this->meta[ $key ] ?? ''; }
 	public function update_meta_data( $key, $value ) { $this->meta[ $key ] = $value; }
-	public function read_meta_data( $force = false ) {}
+	public function read_meta_data( $force = false ) { if ( $force ) { $GLOBALS['meta_cache'][42] = $this->meta = $GLOBALS['storage'][42]->meta; } }
 	public function get_transaction_id() { return $this->txn; }
 	public function get_total() { return '12.50'; }
 	public function get_currency() { return 'EUR'; }
@@ -147,6 +155,7 @@ function reset_request( bool $data_caching, bool $row_delete_result = true ) {
 	$GLOBALS['storage']           = array( 42 => new WC_Order() );
 	$GLOBALS['cache']             = array();
 	$GLOBALS['evicted']           = array();
+	$GLOBALS['meta_cache']        = array();
 	$GLOBALS['completions']       = array();
 	$GLOBALS['adopted']           = array();
 	$GLOBALS['after_snapshot']    = null;
@@ -173,6 +182,14 @@ foreach ( array( 'posts or HPOS' => array( false, true ), 'HPOS data caching' =>
 	Legacy_Adoption::upgrade();
 	expect( array() === $GLOBALS['adopted'], $label . ': an attempt paid after the snapshot is not adopted from the cached copy' );
 }
+
+// 2b. Posts store: after the snapshot another request records the attempt as failed (meta only;
+//     the order still needs payment). The read under the lock sees the new meta, so it is not adopted.
+reset_request( false );
+$GLOBALS['storage'][42]->meta['_sumup_checkout_status'] = 'PENDING';
+$GLOBALS['after_snapshot'] = static function () { $GLOBALS['storage'][42]->meta['_sumup_checkout_status'] = 'FAILED'; };
+Legacy_Adoption::upgrade();
+expect( array() === $GLOBALS['adopted'], 'posts store: the read under the lock re-reads the meta another request wrote after the snapshot' );
 
 // 3. Storage still unpaid: the reads under the lock find it, so the pass adopts the attempt and
 //    the sweep completes a recorded success, once.
