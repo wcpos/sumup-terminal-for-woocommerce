@@ -31,7 +31,11 @@ $GLOBALS['adopted_map'] = array();
 class WC_Order {
 	public $meta = array( '_sumup_reader_id' => 'rdr_a', '_sumup_checkout_status' => 'PENDING' );
 	public $txn = 'ctx_1';
-	public $paid = false; public $completed = array(); public $notes = array();
+	public $paid = false; public $completed = array(); public $notes = array(); public $method = ''; public $title = '';
+	public function get_payment_method() { return $this->method; }
+	public function get_payment_method_title() { return $this->title; }
+	public function set_payment_method( $method ) { $this->method = $method; }
+	public function set_payment_method_title( $title ) { $this->title = $title; }
 	public function get_id() { return 42; }
 	public function get_meta( $key ) { return $this->meta[ $key ] ?? ''; }
 	public function update_meta_data( $key, $value ) { $this->meta[ $key ] = $value; }
