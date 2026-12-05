@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-04T23:11:49+00:00\n"
+"POT-Creation-Date: 2026-12-05T18:09:44+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: sumup-terminal-for-woocommerce\n"
@@ -112,7 +112,7 @@ msgstr ""
 
 #: includes/AjaxHandler.php:389
 #: includes/Gateway.php:52
-#: includes/Gateway.php:103
+#: includes/Gateway.php:104
 msgid "SumUp Terminal"
 msgstr ""
 
@@ -124,416 +124,416 @@ msgstr ""
 msgid "Accept in-person payments using SumUp Terminal."
 msgstr ""
 
-#: includes/Gateway.php:100
+#: includes/Gateway.php:101
 msgid "Title"
 msgstr ""
 
-#: includes/Gateway.php:102
+#: includes/Gateway.php:103
 msgid "The title displayed to customers during checkout."
 msgstr ""
 
-#: includes/Gateway.php:106
+#: includes/Gateway.php:107
 msgid "Description"
 msgstr ""
 
-#: includes/Gateway.php:108
+#: includes/Gateway.php:109
 msgid "The description displayed to customers during checkout."
 msgstr ""
 
-#: includes/Gateway.php:109
+#: includes/Gateway.php:110
 msgid "Pay in person using SumUp Terminal."
 msgstr ""
 
-#: includes/Gateway.php:112
+#: includes/Gateway.php:113
 msgid "SumUp API Key"
 msgstr ""
 
-#: includes/Gateway.php:114
+#: includes/Gateway.php:115
 msgid "Your SumUp API Key from the Developer Portal."
 msgstr ""
 
-#: includes/Gateway.php:121
+#: includes/Gateway.php:122
 msgid "Affiliate App ID"
 msgstr ""
 
 #. translators: %s: the WCPOS app identifier.
-#: includes/Gateway.php:125
+#: includes/Gateway.php:126
 #, php-format
 msgid "For Solo over the cloud, enter one of the Application identifiers listed on your key in <a href=\"https://developer.sumup.com/tools/authorization/affiliate-keys/\">SumUp Affiliate Keys</a>. For a Bluetooth reader, that key must also list %s, the WCPOS app."
 msgstr ""
 
-#: includes/Gateway.php:131
+#: includes/Gateway.php:132
 msgid "Affiliate Key"
 msgstr ""
 
 #. translators: %s: the WCPOS app identifier.
-#: includes/Gateway.php:135
+#: includes/Gateway.php:136
 #, php-format
 msgid "Required for Bluetooth readers (the POS app starts SumUp's SDK with it); optional for Solo over the cloud. Enter a key from <a href=\"https://developer.sumup.com/tools/authorization/affiliate-keys/\">SumUp Affiliate Keys</a>. For Bluetooth readers, the key's Application identifiers must include %s, or signing in to SumUp in the app fails."
 msgstr ""
 
-#: includes/Gateway.php:141
+#: includes/Gateway.php:142
 msgid "POS connection"
 msgstr ""
 
-#: includes/Gateway.php:146
+#: includes/Gateway.php:147
 msgid "Bluetooth reader (the POS app drives the reader: Solo Lite, Solo, Air)"
 msgstr ""
 
-#: includes/Gateway.php:147
+#: includes/Gateway.php:148
 msgid "Solo over the cloud (the store drives the reader)"
 msgstr ""
 
-#: includes/Gateway.php:151
+#: includes/Gateway.php:152
 msgid "Choose whether the POS app connects by Bluetooth or the store connects to a Solo over the cloud."
 msgstr ""
 
-#: includes/Gateway.php:154
+#: includes/Gateway.php:155
 msgid "Offline card payments"
 msgstr ""
 
-#: includes/Gateway.php:156
+#: includes/Gateway.php:157
 msgid "Let a Bluetooth Solo or Solo Lite take card payments while the POS is offline."
 msgstr ""
 
 #. translators: %s: documentation URL.
-#: includes/Gateway.php:159
+#: includes/Gateway.php:160
 #, php-format
 msgid "Offline payments are approved by the reader and can be declined when they upload; your business carries that risk. SumUp must enable them on your account first. <a href=\"%s\">Learn more</a>"
 msgstr ""
 
-#: includes/Gateway.php:165
+#: includes/Gateway.php:166
 msgid "Tips"
 msgstr ""
 
-#: includes/Gateway.php:167
+#: includes/Gateway.php:168
 msgid "Ask for a tip on the reader"
 msgstr ""
 
-#: includes/Gateway.php:168
+#: includes/Gateway.php:169
 msgid "For Bluetooth readers only; a tip the customer adds is recorded on the order as a Tip line."
 msgstr ""
 
-#: includes/Gateway.php:174
+#: includes/Gateway.php:175
 msgid "Lock terminal selection"
 msgstr ""
 
-#: includes/Gateway.php:176
+#: includes/Gateway.php:177
 msgid "Cashiers cannot change the terminal at checkout."
 msgstr ""
 
-#: includes/Gateway.php:177
+#: includes/Gateway.php:178
 msgid "Requires a default terminal."
 msgstr ""
 
-#: includes/Gateway.php:182
+#: includes/Gateway.php:183
 msgid "Checkout debug logs"
 msgstr ""
 
-#: includes/Gateway.php:184
+#: includes/Gateway.php:185
 msgid "Show detailed SumUp payment logs at checkout."
 msgstr ""
 
-#: includes/Gateway.php:185
+#: includes/Gateway.php:186
 msgid "Off by default. Enable when gathering logs for support. Payment activity is always recorded in WooCommerce → Status → Logs."
 msgstr ""
 
-#: includes/Gateway.php:203
+#: includes/Gateway.php:204
 msgid "Default terminal"
 msgstr ""
 
-#: includes/Gateway.php:205
+#: includes/Gateway.php:206
 msgid "Terminal used by default at POS checkout."
 msgstr ""
 
-#: includes/Gateway.php:210
+#: includes/Gateway.php:211
 msgid "— Select a terminal —"
 msgstr ""
 
-#: includes/Gateway.php:226
+#: includes/Gateway.php:227
 msgid "Enabled terminals"
 msgstr ""
 
-#: includes/Gateway.php:231
+#: includes/Gateway.php:232
 msgid "Limit POS terminal choices, or leave empty to allow all terminals."
 msgstr ""
 
-#: includes/Gateway.php:313
+#: includes/Gateway.php:314
 msgid "Requires WooCommerce POS Pro 2.0.0 or newer."
 msgstr ""
 
 #. translators: %s: result webhook URL pattern, with a payment row placeholder.
-#: includes/Gateway.php:316
+#: includes/Gateway.php:317
 #, php-format
 msgid "Enabled — result webhook: %s"
 msgstr ""
 
-#: includes/Gateway.php:318
+#: includes/Gateway.php:319
 msgid "WooCommerce POS checkout"
 msgstr ""
 
-#: includes/Gateway.php:325
+#: includes/Gateway.php:326
 msgid "Connection Status"
 msgstr ""
 
-#: includes/Gateway.php:337
+#: includes/Gateway.php:338
 msgid "SumUp API Setup"
 msgstr ""
 
-#: includes/Gateway.php:340
+#: includes/Gateway.php:341
 msgid "To connect your SumUp account, follow these simple steps:"
 msgstr ""
 
-#: includes/Gateway.php:342
+#: includes/Gateway.php:343
 msgid "Step 1: Get Your API Key"
 msgstr ""
 
-#: includes/Gateway.php:344
+#: includes/Gateway.php:345
 msgid "Go to the SumUp Developer Portal"
 msgstr ""
 
-#: includes/Gateway.php:345
+#: includes/Gateway.php:346
 msgid "Navigate to Account → API Keys"
 msgstr ""
 
-#: includes/Gateway.php:346
+#: includes/Gateway.php:347
 msgid "Generate a new API key"
 msgstr ""
 
-#: includes/Gateway.php:347
+#: includes/Gateway.php:348
 msgid "Copy and paste your API key into the field above"
 msgstr ""
 
-#: includes/Gateway.php:352
+#: includes/Gateway.php:353
 msgid "SumUp Developer Portal"
 msgstr ""
 
-#: includes/Gateway.php:357
+#: includes/Gateway.php:358
 msgid "Testing vs Live:"
 msgstr ""
 
-#: includes/Gateway.php:358
+#: includes/Gateway.php:359
 msgid "SumUp uses separate accounts for testing and live payments. Create a test account in the \"Test Profiles\" section for testing, then switch to your live account API key for production."
 msgstr ""
 
-#: includes/Gateway.php:481
+#: includes/Gateway.php:494
 msgid "Are you sure you want to unpair this reader?"
 msgstr ""
 
-#: includes/Gateway.php:482
+#: includes/Gateway.php:495
 msgid "This will register a webhook with SumUp for payment notifications. Continue?"
 msgstr ""
 
-#: includes/Gateway.php:483
+#: includes/Gateway.php:496
 msgid "Reader unpaired successfully!"
 msgstr ""
 
-#: includes/Gateway.php:484
+#: includes/Gateway.php:497
 msgid "Failed to unpair reader:"
 msgstr ""
 
-#: includes/Gateway.php:485
+#: includes/Gateway.php:498
 msgid "Webhook configured successfully!"
 msgstr ""
 
-#: includes/Gateway.php:486
+#: includes/Gateway.php:499
 msgid "Failed to configure webhook:"
 msgstr ""
 
-#: includes/Gateway.php:487
+#: includes/Gateway.php:500
 msgid "Unknown error"
 msgstr ""
 
-#: includes/Gateway.php:488
+#: includes/Gateway.php:501
 msgid "Network error occurred"
 msgstr ""
 
-#: includes/Gateway.php:515
+#: includes/Gateway.php:528
 msgid "API Key Required"
 msgstr ""
 
-#: includes/Gateway.php:515
+#: includes/Gateway.php:528
 msgid "Enter your SumUp API Key above to connect to SumUp."
 msgstr ""
 
-#: includes/Gateway.php:522
+#: includes/Gateway.php:535
 msgid "Connection Failed"
 msgstr ""
 
-#: includes/Gateway.php:522
+#: includes/Gateway.php:535
 msgid "Unable to connect to SumUp. Please check your API key."
 msgstr ""
 
-#: includes/Gateway.php:529
+#: includes/Gateway.php:542
 msgid "Connected to SumUp"
 msgstr ""
 
-#: includes/Gateway.php:529
+#: includes/Gateway.php:542
 msgid "API key is valid and ready to process payments."
 msgstr ""
 
-#: includes/Gateway.php:559
+#: includes/Gateway.php:572
 msgid "SumUp SDK Status"
 msgstr ""
 
-#: includes/Gateway.php:562
+#: includes/Gateway.php:575
 msgid "Terminal API Client"
 msgstr ""
 
-#: includes/Gateway.php:637
+#: includes/Gateway.php:650
 msgid "Merchant Profile Error"
 msgstr ""
 
-#: includes/Gateway.php:637
+#: includes/Gateway.php:650
 msgid "Unable to retrieve merchant profile information."
 msgstr ""
 
-#: includes/Gateway.php:651
-#: includes/Gateway.php:707
-#: includes/Gateway.php:708
+#: includes/Gateway.php:664
+#: includes/Gateway.php:720
+#: includes/Gateway.php:721
 msgid "Unknown"
 msgstr ""
 
-#: includes/Gateway.php:655
-#: includes/Gateway.php:656
-#: includes/Gateway.php:709
-#: includes/Gateway.php:710
+#: includes/Gateway.php:668
+#: includes/Gateway.php:669
+#: includes/Gateway.php:722
+#: includes/Gateway.php:723
 msgid "N/A"
 msgstr ""
 
-#: includes/Gateway.php:658
+#: includes/Gateway.php:671
 msgid "Merchant:"
 msgstr ""
 
-#: includes/Gateway.php:659
+#: includes/Gateway.php:672
 msgid "Merchant Code:"
 msgstr ""
 
-#: includes/Gateway.php:660
+#: includes/Gateway.php:673
 msgid "Country:"
 msgstr ""
 
-#: includes/Gateway.php:662
+#: includes/Gateway.php:675
 msgid "Merchant Information"
 msgstr ""
 
-#: includes/Gateway.php:680
+#: includes/Gateway.php:693
 msgid "Pair a New Reader"
 msgstr ""
 
-#: includes/Gateway.php:681
-#: includes/Gateway.php:761
+#: includes/Gateway.php:694
+#: includes/Gateway.php:774
 msgid "To pair your Solo reader:"
 msgstr ""
 
-#: includes/Gateway.php:683
-#: includes/Gateway.php:742
-#: includes/Gateway.php:763
+#: includes/Gateway.php:696
+#: includes/Gateway.php:755
+#: includes/Gateway.php:776
 msgid "Turn on the reader (do not log in)"
 msgstr ""
 
-#: includes/Gateway.php:684
-#: includes/Gateway.php:743
-#: includes/Gateway.php:764
+#: includes/Gateway.php:697
+#: includes/Gateway.php:756
+#: includes/Gateway.php:777
 msgid "Open menu → Connections → Cloud API (last in the list) → Connect. If Cloud API is not shown, log out of your SumUp account on the reader, then check the menu again."
 msgstr ""
 
-#: includes/Gateway.php:685
-#: includes/Gateway.php:744
-#: includes/Gateway.php:765
+#: includes/Gateway.php:698
+#: includes/Gateway.php:757
+#: includes/Gateway.php:778
 msgid "Enter the pairing code below:"
 msgstr ""
 
-#: includes/Gateway.php:688
-#: includes/Gateway.php:747
-#: includes/Gateway.php:768
+#: includes/Gateway.php:701
+#: includes/Gateway.php:760
+#: includes/Gateway.php:781
 msgid "Enter pairing code"
 msgstr ""
 
-#: includes/Gateway.php:689
-#: includes/Gateway.php:748
-#: includes/Gateway.php:769
+#: includes/Gateway.php:702
+#: includes/Gateway.php:761
+#: includes/Gateway.php:782
 msgid "Pair Reader"
 msgstr ""
 
-#: includes/Gateway.php:694
+#: includes/Gateway.php:707
 msgid "No Readers Configured"
 msgstr ""
 
-#: includes/Gateway.php:694
+#: includes/Gateway.php:707
 msgid "You need to pair a Solo reader to accept in-person payments."
 msgstr ""
 
-#: includes/Gateway.php:706
+#: includes/Gateway.php:719
 msgid "Unnamed Reader"
 msgstr ""
 
-#: includes/Gateway.php:719
+#: includes/Gateway.php:732
 msgid "Status:"
 msgstr ""
 
-#: includes/Gateway.php:722
+#: includes/Gateway.php:735
 msgid "Model:"
 msgstr ""
 
-#: includes/Gateway.php:723
+#: includes/Gateway.php:736
 msgid "Serial:"
 msgstr ""
 
-#: includes/Gateway.php:724
+#: includes/Gateway.php:737
 msgid "Paired:"
 msgstr ""
 
-#: includes/Gateway.php:725
+#: includes/Gateway.php:738
 msgid "ID:"
 msgstr ""
 
-#: includes/Gateway.php:730
+#: includes/Gateway.php:743
 msgid "Unpair Reader"
 msgstr ""
 
-#: includes/Gateway.php:739
+#: includes/Gateway.php:752
 msgid "Pair Additional Reader"
 msgstr ""
 
-#: includes/Gateway.php:740
+#: includes/Gateway.php:753
 msgid "To pair another Solo reader:"
 msgstr ""
 
 #. translators: %d: number of connected readers.
-#: includes/Gateway.php:756
+#: includes/Gateway.php:769
 msgid "Readers Configured"
 msgstr ""
 
 #. translators: %d: number of connected readers.
-#: includes/Gateway.php:756
+#: includes/Gateway.php:769
 #, php-format
 msgid "%d reader is configured and ready."
 msgid_plural "%d readers are configured and ready."
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/Gateway.php:760
+#: includes/Gateway.php:773
 msgid "Pair a Reader"
 msgstr ""
 
-#: includes/Gateway.php:774
+#: includes/Gateway.php:787
 msgid "Reader Status Error"
 msgstr ""
 
-#: includes/Gateway.php:774
+#: includes/Gateway.php:787
 msgid "Unable to check reader status. You can still try pairing a reader."
 msgstr ""
 
-#: includes/Gateway.php:798
+#: includes/Gateway.php:811
 msgid "Enter your SumUp API Key from the Developer Portal."
 msgstr ""
 
-#: includes/Gateway.php:804
+#: includes/Gateway.php:817
 msgid "API key is valid and connected."
 msgstr ""
 
-#: includes/Gateway.php:807
+#: includes/Gateway.php:820
 msgid "API key is invalid. Please check your key."
 msgstr ""
 
