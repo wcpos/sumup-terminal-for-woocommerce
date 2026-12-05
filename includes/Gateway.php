@@ -51,6 +51,7 @@ class Gateway extends WC_Payment_Gateway {
 		$this->id                 = 'sumup_terminal_for_woocommerce';
 		$this->method_title       = __( 'SumUp Terminal', 'sumup-terminal-for-woocommerce' );
 		$this->method_description = __( 'Accept in-person payments using SumUp Terminal.', 'sumup-terminal-for-woocommerce' );
+		$this->supports           = array( 'products', 'refunds' );
 
 		// Load gateway settings.
 		$this->init_settings();
@@ -402,6 +403,18 @@ class Gateway extends WC_Payment_Gateway {
 
 		// Pro's panel drives the leg and reads the ledger; it answers the form submit.
 		return wcpos_pro_order_pay_process( $order );
+	}
+
+	/**
+	 * Delegate refund identity and allocation to Pro.
+	 *
+	 * @param int         $order_id Order ID.
+	 * @param string|null $amount Decimal refund amount.
+	 * @param string      $reason Refund reason.
+	 * @return true|\WP_Error
+	 */
+	public function process_refund( $order_id, $amount = null, $reason = '' ) {
+		return wcpos_pro_order_pay_refund( wc_get_order( $order_id ), $amount, $reason );
 	}
 
 	/**
