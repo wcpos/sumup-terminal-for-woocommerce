@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.0.3
+
+- You can now refund a SumUp order from its WooCommerce order screen. **Refund** offers **Refund via SumUp Terminal**, and the money goes back to the customer's card through SumUp. Partial refunds work, and so do older sales paid on the previous order-pay page. If SumUp refuses the refund, WooCommerce shows SumUp's error and no refund is recorded.
+- A SumUp payment from the previous order-pay page that went through but was never completed on the order could be completed twice, reducing stock twice. The order is now re-read from the database before it is completed, so it is completed once. These orders now also show **SumUp Terminal** as their payment method.
+- SumUp Terminal now uses WooCommerce POS's current check for a till request, so it keeps showing at the till when a future WooCommerce POS update removes the old name.
+
 ## 2.0.2
 
 - New setting for Bluetooth readers: **Ask for a tip on the reader**. It is on by default, so nothing changes when you update. To stop the reader asking customers for a tip, untick it and save.
