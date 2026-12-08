@@ -2,14 +2,14 @@
 # This file is distributed under the GPL v2 or later.
 msgid ""
 msgstr ""
-"Project-Id-Version: SumUp Terminal for WooCommerce 2.0.2\n"
+"Project-Id-Version: SumUp Terminal for WooCommerce 2.0.3\n"
 "Report-Msgid-Bugs-To: https://github.com/wcpos/sumup-terminal-for-woocommerce/issues\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-05T18:09:44+00:00\n"
+"POT-Creation-Date: 2026-12-08T03:10:05+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: sumup-terminal-for-woocommerce\n"
@@ -110,14 +110,10 @@ msgstr ""
 msgid "Transaction ID: %s"
 msgstr ""
 
-#: includes/AjaxHandler.php:389
 #: includes/Gateway.php:52
 #: includes/Gateway.php:104
+#: includes/Legacy_Adoption.php:344
 msgid "SumUp Terminal"
-msgstr ""
-
-#: includes/AjaxHandler.php:392
-msgid "Payment completed from the SumUp result for an attempt started on the previous order-pay panel."
 msgstr ""
 
 #: includes/Gateway.php:53
@@ -537,8 +533,12 @@ msgstr ""
 msgid "API key is invalid. Please check your key."
 msgstr ""
 
-#: includes/Legacy_Adoption.php:312
+#: includes/Legacy_Adoption.php:322
 msgid "SumUp recorded a successful card payment for this order on the previous order-pay panel, but SumUp could not confirm it when asked. Check the transaction in the SumUp dashboard before taking payment again."
+msgstr ""
+
+#: includes/Legacy_Adoption.php:359
+msgid "Payment completed from the SumUp result for an attempt started on the previous order-pay panel."
 msgstr ""
 
 #: includes/Server/SumUp_Device_Provider.php:114
@@ -586,6 +586,8 @@ msgstr ""
 msgid "Plugin activation failed"
 msgstr ""
 
-#: sumup-terminal-for-woocommerce.php:104
-msgid "SumUp Terminal for WooCommerce needs WooCommerce POS Pro 2.0.0 or newer."
+#. translators: %s: the WooCommerce POS Pro version this extension requires.
+#: sumup-terminal-for-woocommerce.php:105
+#, php-format
+msgid "SumUp Terminal for WooCommerce needs WooCommerce POS Pro %s or newer."
 msgstr ""
