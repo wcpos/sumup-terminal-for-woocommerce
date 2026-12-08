@@ -1,7 +1,8 @@
 <?php
 // phpcs:ignoreFile
 // An attempt Pro did not adopt is completed by the legacy webhook once SumUp's own
-// transaction lookup confirms it: the unsigned delivery alone never completes an order.
+// transaction lookup confirms it: the unsigned delivery alone never completes an order. The
+// completion is Pro's host step (stubbed in stubs/complete-order.php); the lookup is its prepare.
 
 function expect( $condition, $message ) {
 	if ( ! $condition ) {
@@ -16,6 +17,7 @@ require_once __DIR__ . '/../../includes/Logger.php';
 require_once __DIR__ . '/../../includes/Legacy_Adoption.php';
 require_once __DIR__ . '/../../includes/AjaxHandler.php';
 require_once __DIR__ . '/stubs/order-lock.php';
+require_once __DIR__ . '/stubs/complete-order.php';
 
 if ( ! function_exists( 'wp_doing_ajax' ) ) { function wp_doing_ajax() { return false; } }
 if ( ! function_exists( 'wc_get_logger' ) ) { function wc_get_logger() { return new class() { public function error( $m, $c = array() ) {} public function info( $m, $c = array() ) {} public function debug( $m, $c = array() ) {} }; } }
@@ -25,13 +27,15 @@ function wc_get_order( $id ) { return $GLOBALS['fresh']; }
 function get_option( $key, $default = false ) { return $GLOBALS['options'][ $key ] ?? $default; }
 function update_option( $key, $value, $autoload = null ) { $GLOBALS['options'][ $key ] = $value; return true; }
 function delete_option( $key ) { unset( $GLOBALS['options'][ $key ] ); return true; }
+function wp_cache_delete( $key, $group = '' ) { return true; }
 $GLOBALS['options'] = array();
 $GLOBALS['adopted_map'] = array();
+$GLOBALS['host_calls'] = array();
 
 class WC_Order {
 	public $meta = array( '_sumup_reader_id' => 'rdr_a', '_sumup_checkout_status' => 'PENDING' );
 	public $txn = 'ctx_1';
-	public $paid = false; public $completed = array(); public $notes = array(); public $method = ''; public $title = '';
+	public $paid = false; public $completed = array(); public $notes = array(); public $method = ''; public $title = ''; public $needs = true; public $saved = 0;
 	public function get_payment_method() { return $this->method; }
 	public function get_payment_method_title() { return $this->title; }
 	public function set_payment_method( $method ) { $this->method = $method; }
@@ -42,10 +46,11 @@ class WC_Order {
 	public function delete_meta_data( $key ) { unset( $this->meta[ $key ] ); }
 	public function get_transaction_id() { return $this->txn; }
 	public function is_paid() { return $this->paid; }
-	public function needs_payment() { return ! $this->paid; }
-	public function payment_complete( $txn = '' ) { $this->completed[] = $txn; $this->paid = true; return true; }
+	public function needs_payment() { return $this->needs && ! $this->paid; }
+	// Like WooCommerce: an empty id keeps the order's transaction id. Records the id the order ends with.
+	public function payment_complete( $txn = '' ) { if ( '' !== $txn ) { $this->txn = $txn; } $this->completed[] = $this->txn; $this->paid = true; return true; }
 	public function add_order_note( $note ) { $this->notes[] = $note; }
-	public function save() {}
+	public function save() { $this->saved++; }
 }
 
 $method = new ReflectionMethod( WCPOS\WooCommercePOS\SumUpTerminal\AjaxHandler::class, 'process_webhook' );
@@ -64,6 +69,39 @@ $order = new WC_Order(); $GLOBALS['fresh'] = $order;
 $method->invoke( $handler, $order, array( 'event_type' => 'solo.transaction.updated', 'payload' => array( 'client_transaction_id' => 'ctx_1', 'status' => 'SUCCESSFUL' ), 'timestamp' => '2026-10-08T22:00:00+00:00' ) );
 expect( array( 'ctx_1' ) === $order->completed, 'a confirmed success completes the order with the client transaction id' );
 expect( array( 42 ) === \WCPOS\WooCommercePOS\Payments\Contract\Order_Lock::$locked, 'the completion runs under the order lock' );
+expect( array( array( 42, WCPOS\WooCommercePOS\SumUpTerminal\Settings::GATEWAY_ID, 'SumUp Terminal', '' ) ) === $GLOBALS['host_calls'], 'the completion is Pro\'s host step, claiming the SumUp gateway titled "SumUp Terminal" when no title is saved; the order keeps the client transaction id it already carries' );
+expect( WCPOS\WooCommercePOS\SumUpTerminal\Settings::GATEWAY_ID === $order->method && 'SumUp Terminal' === $order->title, 'the completed order shows SumUp as its payment method' );
+expect( 'Payment completed from the SumUp result for an attempt started on the previous order-pay panel.' === end( $order->notes ), 'the completion note is added after the order is completed' );
+expect( ! isset( $GLOBALS['options']['sutwc_completion_queue'] ), 'a completed order is not queued' );
+
+// The saved gateway title is the one claimed.
+$GLOBALS['host_calls'] = array();
+$GLOBALS['options']['woocommerce_sumup_terminal_for_woocommerce_settings'] = array( 'title' => 'Card (SumUp)' );
+$order = new WC_Order(); $GLOBALS['fresh'] = $order;
+$method->invoke( $handler, $order, array( 'event_type' => 'solo.transaction.updated', 'payload' => array( 'client_transaction_id' => 'ctx_1', 'status' => 'SUCCESSFUL' ), 'timestamp' => '2026-10-08T22:00:00+00:00' ) );
+expect( 'Card (SumUp)' === $GLOBALS['host_calls'][0][2] && 'Card (SumUp)' === $order->title, 'the saved gateway title is claimed' );
+$GLOBALS['options'] = array();
+
+// Another request holds the order lock: the host step answers busy, nothing is completed, and the
+// order is handed to the sweep after the first backoff.
+$order = new WC_Order(); $GLOBALS['fresh'] = $order;
+\WCPOS\WooCommercePOS\Payments\Contract\Order_Lock::$refuse = array( 42 );
+$method->invoke( $handler, $order, array( 'event_type' => 'solo.transaction.updated', 'payload' => array( 'client_transaction_id' => 'ctx_1', 'status' => 'SUCCESSFUL' ), 'timestamp' => '2026-10-08T22:00:00+00:00' ) );
+\WCPOS\WooCommercePOS\Payments\Contract\Order_Lock::$refuse = array();
+expect( array() === $order->completed && $GLOBALS['options']['sutwc_completion_queue'][42]['next_at'] >= time() + 60, 'a busy order lock completes nothing and queues the order for the sweep' );
+$GLOBALS['options'] = array();
+
+// The order no longer needs payment but is not paid (refunded, cancelled): the lookup is not asked,
+// nothing is completed or claimed, nothing is queued.
+$order = new WC_Order(); $order->needs = false; $order->method = 'cod'; $order->title = 'Cash'; $GLOBALS['fresh'] = $order;
+$method->invoke( $handler, $order, array( 'event_type' => 'solo.transaction.updated', 'payload' => array( 'client_transaction_id' => 'ctx_1', 'status' => 'SUCCESSFUL' ), 'timestamp' => '2026-10-08T22:00:00+00:00' ) );
+expect( array() === $order->completed && 'cod' === $order->method && ! isset( $GLOBALS['options']['sutwc_completion_queue'] ), 'an order that no longer needs payment is neither completed, claimed nor queued' );
+
+// The order is gone from storage by the time the host step reads it: nothing is completed or queued,
+// and the delivery is still answered (no exception reaches the endpoint).
+$order = new WC_Order(); $GLOBALS['fresh'] = false; $thrown = false;
+try { $method->invoke( $handler, $order, array( 'event_type' => 'solo.transaction.updated', 'payload' => array( 'client_transaction_id' => 'ctx_1', 'status' => 'SUCCESSFUL' ), 'timestamp' => '2026-10-08T22:00:00+00:00' ) ); } catch ( Exception $e ) { $thrown = true; }
+expect( ! $thrown && array() === $order->completed && ! isset( $GLOBALS['options']['sutwc_completion_queue'] ), 'an order missing from storage is left alone' );
 
 // The fresh copy read under the lock decides: paid meanwhile, or adopted meanwhile, nothing is completed.
 $order = new WC_Order(); $paid = new WC_Order(); $paid->paid = true; $GLOBALS['fresh'] = $paid;

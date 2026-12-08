@@ -332,26 +332,29 @@ class AjaxHandler {
 	}
 
 	/**
-	 * Complete an order whose old-panel attempt SumUp recorded as successful, on SumUp's
-	 * authenticated word: also run by the upgrade pass for successes recorded before the
-	 * upgrade whose form submit never landed.
+	 * Whether SumUp's authenticated record confirms an old-panel attempt recorded as successful, so the
+	 * order may be completed: the prepare of Pro's host step, run under the order lock on a storage read
+	 * of an unpaid order (Legacy_Adoption::complete_recorded()). Also run by the upgrade pass for
+	 * successes recorded before the upgrade whose form submit never landed.
 	 *
 	 * @param \WC_Order $order Order.
-	 * @return bool|\WP_Error True when completed here; false when SumUp's record of this attempt is
-	 *                        final and not a success (FAILED or CANCELLED); WP_Error
-	 *                        `sutwc_lookup_unavailable` when SumUp could not be asked, or its answer
-	 *                        is not yet final (PENDING, no record, a record for another attempt),
-	 *                        so it is asked again later (retryable).
+	 * @return true|\WP_Error True when SumUp confirms the success; WP_Error Legacy_Adoption::NOT_COMPLETED
+	 *                       when the order no longer needs payment or SumUp's record of this attempt is
+	 *                       final and not a success (FAILED or CANCELLED); WP_Error
+	 *                       `sutwc_lookup_unavailable` when SumUp could not be asked, or its answer is
+	 *                       not yet final (PENDING, no record, a record for another attempt), so it is
+	 *                       asked again later (retryable).
 	 */
-	public function complete_recorded_attempt( $order ) {
-		if ( $order->is_paid() || ! $order->needs_payment() ) {
-			return false;
+	public function verify_recorded_attempt( $order ) {
+		$no = new \WP_Error( Legacy_Adoption::NOT_COMPLETED, 'SumUp\'s record does not complete this order.' );
+		if ( ! $order->needs_payment() ) {
+			return $no;
 		}
 		$checkout    = strtoupper( (string) $order->get_meta( '_sumup_checkout_status' ) );
 		$transaction = strtoupper( (string) $order->get_meta( '_sumup_transaction_status' ) );
 		$client_id   = (string) $order->get_transaction_id();
 		if ( '' === $client_id || ( 'PAID' !== $checkout && 'SUCCESSFUL' !== $transaction ) ) {
-			return false;
+			return $no;
 		}
 		try {
 			$lookup = $this->lookup_transaction( $client_id );
@@ -373,23 +376,13 @@ class AjaxHandler {
 		}
 		if ( 'FAILED' === $status || 'CANCELLED' === $status ) {
 			Logger::log( 'SumUp: success recorded for order ' . $order->get_id() . ' but the transaction lookup reports ' . $status . '; the order stays unpaid.' );
-			return false;
+			return $no;
 		}
 		if ( 'SUCCESSFUL' !== $status ) {
 			// PENDING, or a status this plugin does not know: not final.
 			Logger::log( 'SumUp: success recorded for order ' . $order->get_id() . ' but the transaction lookup reports ' . $status . ', which is not final; it is asked again later.' );
 			return new \WP_Error( 'sutwc_lookup_unavailable', 'SumUp has not finalised the transaction yet.' );
 		}
-		// The pay-form submit that set the method never landed: claim the order for this gateway, so
-		// POS uses its order status in payment_complete(), refunds route here, and the order shows
-		// SumUp as its payment method. Claimed only here, at completion, as the siblings do.
-		if ( Settings::GATEWAY_ID !== $order->get_payment_method() || '' === (string) $order->get_payment_method_title() ) {
-			$settings = Settings::get_gateway_settings();
-			$order->set_payment_method( Settings::GATEWAY_ID );
-			$order->set_payment_method_title( ! empty( $settings['title'] ) ? $settings['title'] : __( 'SumUp Terminal', 'sumup-terminal-for-woocommerce' ) );
-		}
-		$order->payment_complete( $client_id );
-		$order->add_order_note( __( 'Payment completed from the SumUp result for an attempt started on the previous order-pay panel.', 'sumup-terminal-for-woocommerce' ) );
 		return true;
 	}
 

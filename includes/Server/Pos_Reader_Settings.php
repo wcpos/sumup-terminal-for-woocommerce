@@ -13,8 +13,6 @@ use WCPOS\WooCommercePOS\SumUpTerminal\Settings;
 final class Pos_Reader_Settings {
 	/** Version recorded after the one-time seed. */
 	public const MIGRATED_OPTION = 'sutwc_pos_reader_settings_migrated';
-	/** Free owns the payment gateway settings option. */
-	private const SETTINGS_OPTION = 'woocommerce_pos_settings_payment_gateways';
 
 	/** Seed missing POS choices once, after Pro has loaded. */
 	public static function migrate_once(): void {
@@ -26,7 +24,8 @@ final class Pos_Reader_Settings {
 	}
 
 	/**
-	 * Mirror saved choices without replacing unrelated gateway settings.
+	 * Mirror saved choices through Pro's writer, which merges them into Free's gateway settings
+	 * (sanitized, so empty and non-string reader ids are dropped) without touching unrelated ones.
 	 *
 	 * @param array $settings  Saved gateway options.
 	 * @param bool  $overwrite Replace existing POS reader choices on explicit save.
@@ -35,22 +34,15 @@ final class Pos_Reader_Settings {
 		if ( ! Registration::pro_supported() ) {
 			return;
 		}
-		$options = get_option( self::SETTINGS_OPTION, array() );
-		$gateway = $options['gateways'][ Settings::GATEWAY_ID ] ?? array();
 		$default = (string) ( $settings['default_reader'] ?? '' );
-		$values = array(
-			'default_reader' => $default,
-			'allowed_readers' => array_values(
-				array_filter(
-					(array) ( $settings['allowed_readers'] ?? array() ),
-					static function ( $id ) {
-						return is_string( $id ) && '' !== $id;
-					}
-				)
+		wcpos_pro_save_reader_settings(
+			Settings::GATEWAY_ID,
+			array(
+				'default_reader'  => $default,
+				'allowed_readers' => (array) ( $settings['allowed_readers'] ?? array() ),
+				'lock_to_default' => '' !== $default && 'yes' === ( $settings['lock_to_default'] ?? 'no' ),
 			),
-			'lock_to_default' => '' !== $default && 'yes' === ( $settings['lock_to_default'] ?? 'no' ),
+			$overwrite
 		);
-		$options['gateways'][ Settings::GATEWAY_ID ] = $overwrite ? array_replace( $gateway, $values ) : $gateway + $values;
-		update_option( self::SETTINGS_OPTION, $options );
 	}
 }

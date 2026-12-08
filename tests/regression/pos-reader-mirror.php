@@ -1,10 +1,14 @@
 <?php
 // phpcs:ignoreFile
+// A gateway save mirrors the reader choices into WooCommerce POS through Pro's writer
+// (wcpos_pro_save_reader_settings(), stubbed in stubs/pos-reader-settings.php), which merges them
+// into Free's gateway settings; without Pro nothing is mirrored.
 require_once __DIR__ . '/stubs/pos-reader-settings.php';
 use WCPOS\WooCommercePOS\SumUpTerminal\Settings;
 use WCPOS\WooCommercePOS\SumUpTerminal\Server\Pos_Reader_Settings;
 $_GET['section'] = Settings::GATEWAY_ID;
 $option = 'woocommerce_pos_settings_payment_gateways';
+$GLOBALS['reader_saves'] = array();
 $GLOBALS['posted'] = array( 'api_key' => 'test', 'default_reader' => 'one', 'allowed_readers' => array( 'one', 'two' ), 'lock_to_default' => 'yes' );
 list( $gateway ) = settings_gateway();
 expect( 'text' === $gateway->form_fields['default_reader']['type'], 'fields available without Pro' );
@@ -14,28 +18,24 @@ expect( class_exists( Pos_Reader_Settings::class ), 'mirror class exists' );
 $before = $GLOBALS['options'];
 Pos_Reader_Settings::mirror( Settings::get_gateway_settings() );
 Pos_Reader_Settings::migrate_once();
-expect( $before === $GLOBALS['options'], 'mirror and migration do not write without Pro' );
+expect( $before === $GLOBALS['options'] && array() === $GLOBALS['reader_saves'], 'mirror and migration do not write without Pro' );
 enable_pro();
-$GLOBALS['options'][ $option ] = array( 'gateways' => array( 'other' => array( 'default_reader' => 'other' ), Settings::GATEWAY_ID => array( 'enabled' => true ) ), 'unrelated' => 'keep' );
 list( $gateway ) = settings_gateway();
-$GLOBALS['posted']['allowed_readers'] = array( 2 => 'one', 5 => '', 8 => 'two', 9 => 7, 10 => false, 11 => null );
 expect( $gateway->process_admin_options(), 'parent save result retained' );
-$values = array( 'enabled' => true, 'default_reader' => 'one', 'allowed_readers' => array( 'one', 'two' ), 'lock_to_default' => true );
-expect( $values === $GLOBALS['options'][ $option ]['gateways'][ Settings::GATEWAY_ID ], 'saved values mirrored with normalized list and effective lock' );
-expect( array( 'default_reader' => 'other' ) === $GLOBALS['options'][ $option ]['gateways']['other'] && 'keep' === $GLOBALS['options'][ $option ]['unrelated'], 'other settings untouched' );
+expect( array( array( Settings::GATEWAY_ID, array( 'default_reader' => 'one', 'allowed_readers' => array( 'one', 'two' ), 'lock_to_default' => true ), true ) ) === $GLOBALS['reader_saves'], 'a save hands the reader choices to Pro\'s writer, replacing the stored ones' );
+expect( ! isset( $GLOBALS['options'][ $option ] ), 'the extension no longer writes Free\'s gateway settings option itself' );
+$GLOBALS['reader_saves'] = array();
 $GLOBALS['posted']['default_reader'] = '';
 $GLOBALS['posted']['allowed_readers'] = array( 'two' );
 $gateway->process_admin_options();
-$values['default_reader'] = '';
-$values['allowed_readers'] = array( 'two' );
-$values['lock_to_default'] = false;
-expect( $values === $GLOBALS['options'][ $option ]['gateways'][ Settings::GATEWAY_ID ], 'shrunk list replaces stored list and no-default lock is false' );
+expect( array( 'default_reader' => '', 'allowed_readers' => array( 'two' ), 'lock_to_default' => false ) === $GLOBALS['reader_saves'][0][1], 'a lock with no default reader is mirrored as no lock' );
+$GLOBALS['reader_saves'] = array();
 $GLOBALS['posted']['allowed_readers'] = array();
 $gateway->process_admin_options();
-expect( array() === $GLOBALS['options'][ $option ]['gateways'][ Settings::GATEWAY_ID ]['allowed_readers'], 'explicit empty selection clears mirror' );
+expect( array() === $GLOBALS['reader_saves'][0][1]['allowed_readers'], 'an explicit empty selection is mirrored as empty' );
 $GLOBALS['pro'] = false;
-$before = $GLOBALS['options'][ $option ];
+$GLOBALS['reader_saves'] = array();
 $GLOBALS['posted']['default_reader'] = 'different';
 $gateway->process_admin_options();
-expect( $before === $GLOBALS['options'][ $option ], 'unsupported Pro does not mirror save' );
+expect( array() === $GLOBALS['reader_saves'], 'unsupported Pro does not mirror save' );
 echo "pos-reader-mirror ok\n";

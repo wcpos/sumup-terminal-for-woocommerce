@@ -2,7 +2,8 @@
 // phpcs:ignoreFile
 // On upgrade, attempts the old panel left mid-flight (PENDING, with the reader and SumUp's
 // client transaction id) are folded into Pro's ledger once, bounded to orders that existed
-// when the pass began, under Free's order lock with a fresh read; everything else is skipped.
+// when the pass began, under Free's order lock with a storage read; everything else is skipped.
+// Recorded successes are completed through Pro's host step (stubs/complete-order.php).
 
 namespace WCPOS\WooCommercePOS\SumUpTerminal {
 	// The plugin's own namespace resolves time() here first: a clock the script controls.
@@ -12,11 +13,12 @@ namespace WCPOS\WooCommercePOS\SumUpTerminal {
 		public static $answers   = array(); // order id => true | false | 'silent'
 		public static $during    = null; // another request's work while this one asks SumUp
 		public function __construct() {}
-		public function complete_recorded_attempt( $order ) {
+		public function verify_recorded_attempt( $order ) {
 			self::$completed[] = $order->get_id();
 			if ( self::$during ) { ( self::$during )(); }
 			$answer = self::$answers[ $order->get_id() ] ?? true;
-			return 'silent' === $answer ? new \WP_Error( 'sutwc_lookup_unavailable', 'no answer' ) : $answer;
+			if ( 'silent' === $answer ) { return new \WP_Error( 'sutwc_lookup_unavailable', 'no answer' ); }
+			return true === $answer ? true : new \WP_Error( Legacy_Adoption::NOT_COMPLETED, 'no' );
 		}
 	}
 }
@@ -39,6 +41,16 @@ class Order_Lock {
 		return $callback();
 	}
 }
+// Free's storage read: $GLOBALS['storage'][ $id ] when a case says what storage holds (false: the
+// order is gone), else what wc_get_order() serves. A missing order throws, as Free's does.
+class Ledger {
+	public static function instance() { return new self(); }
+	public function fresh( int $id ) {
+		$order = array_key_exists( $id, $GLOBALS['storage'] ) ? $GLOBALS['storage'][ $id ] : wc_get_order( $id );
+		if ( ! $order ) { throw new Ledger_Persistence_Exception( 'WCPOS order could not be read.' ); }
+		return $order;
+	}
+}
 }
 
 namespace {
@@ -53,6 +65,7 @@ require_once __DIR__ . '/stubs/wcpos-pro-server.php';
 require_once __DIR__ . '/../../includes/Settings.php';
 require_once __DIR__ . '/../../includes/Logger.php';
 require_once __DIR__ . '/../../includes/Legacy_Adoption.php';
+require_once __DIR__ . '/stubs/complete-order.php';
 
 use WCPOS\WooCommercePOS\SumUpTerminal\Legacy_Adoption;
 
@@ -86,6 +99,12 @@ class WC_Order {
 	public function get_date_modified() { return $this->modified; }
 	public $notes = array();
 	public function add_order_note( $note ) { $this->notes[] = $note; }
+	public $method = ''; public $title = '';
+	public function get_payment_method() { return $this->method; }
+	public function get_payment_method_title() { return $this->title; }
+	public function set_payment_method( $method ) { $this->method = $method; }
+	public function set_payment_method_title( $title ) { $this->title = $title; }
+	public function payment_complete( $txn = '' ) { $this->paid = true; return true; }
 }
 
 function reset_state( array $page, int $newest, array $fresh = array() ) {
@@ -96,6 +115,8 @@ function reset_state( array $page, int $newest, array $fresh = array() ) {
 	$GLOBALS['by_id']   = array();
 	foreach ( $page as $o ) { $GLOBALS['by_id'][ $o->get_id() ] = $o; }
 	$GLOBALS['fresh']       = $fresh;
+	$GLOBALS['storage']     = array();
+	$GLOBALS['host_calls']  = array();
 	$GLOBALS['adopted']     = array();
 	$GLOBALS['adopted_map'] = array();
 	$GLOBALS['queries']     = array();
@@ -255,6 +276,32 @@ expect( ! isset( $GLOBALS['options']['sutwc_adoption_version'] ) && ! isset( $GL
 \WCPOS\WooCommercePOS\Payments\Contract\Order_Lock::$refuse = array();
 Legacy_Adoption::upgrade();
 expect( array( 78 ) === array_keys( $GLOBALS['options']['sutwc_completion_queue'] ) && Legacy_Adoption::VERSION === $GLOBALS['options']['sutwc_adoption_version'] && 1 === count( $GLOBALS['adopted'] ), 'with the lock free the next request queues the success and finishes the pass' );
+
+// 1h. The adoption pass reads the order from storage under the lock, past the copy its own snapshot
+//     cached: an attempt another request paid after the snapshot is not adopted.
+reset_state( array( new WC_Order( 80, 'rdr_a', 'ctx_snap' ), new WC_Order( 81, 'rdr_a', 'ctx_open' ) ), 81 );
+$GLOBALS['storage'][80] = new WC_Order( 80, 'rdr_a', 'ctx_snap', 'PENDING', true );
+Legacy_Adoption::upgrade();
+expect( array( 81 ) === array_column( $GLOBALS['adopted'], 0 ), 'an attempt paid after the snapshot is not adopted from the snapshot\'s cached copy' );
+
+// 1i. An order gone from storage when the pass reaches it is dropped from the snapshot; the pass
+//     goes on and finishes.
+reset_state( array( new WC_Order( 82, 'rdr_a', 'ctx_gone' ), new WC_Order( 83, 'rdr_a', 'ctx_here' ) ), 83 );
+$GLOBALS['storage'][82] = false;
+Legacy_Adoption::upgrade();
+expect( array( 83 ) === array_column( $GLOBALS['adopted'], 0 ) && Legacy_Adoption::VERSION === $GLOBALS['options']['sutwc_adoption_version'], 'an order gone from storage is skipped and the pass finishes' );
+
+// 1j. The sweep: a recorded success Pro's host step completes is claimed for the SumUp gateway and
+//     noted; an order gone from storage is dropped without a note; the next entry is still worked.
+reset_state( array(), 0 );
+$GLOBALS['options']['sutwc_adoption_version'] = Legacy_Adoption::VERSION;
+$GLOBALS['options']['sutwc_completion_queue'] = array( 84 => array( 'tries' => 0, 'next_at' => 1000000 ), 85 => array( 'tries' => 0, 'next_at' => 1000000 ) );
+$done = new WC_Order( 85, '', 'ctx_done85', 'PAID' );
+$GLOBALS['by_id'] = array( 85 => $done );
+Legacy_Adoption::complete_recorded_page();
+expect( array( 85 ) === \WCPOS\WooCommercePOS\SumUpTerminal\AjaxHandler::$completed && $done->paid && \WCPOS\WooCommercePOS\SumUpTerminal\Settings::GATEWAY_ID === $done->method, 'the sweep completes the recorded success through the host step, on the SumUp gateway' );
+expect( 1 === count( $done->notes ) && false !== strpos( $done->notes[0], 'previous order-pay panel' ), 'the completed order gets the completion note' );
+expect( ! isset( $GLOBALS['options']['sutwc_completion_queue'] ), 'the missing order and the completed one both leave the queue' );
 
 // 5. Once the version is recorded, nothing runs.
 reset_state( array( new WC_Order( 14, 'rdr_a', 'ctx_late' ) ), 14 );

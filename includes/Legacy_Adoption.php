@@ -7,6 +7,9 @@
 
 namespace WCPOS\WooCommercePOS\SumUpTerminal;
 
+use WCPOS\WooCommercePOS\Payments\Contract\Ledger;
+use WCPOS\WooCommercePOS\Payments\Contract\Ledger_Persistence_Exception;
+
 /** One pass per plugin version, 25 orders at a time, resumable by offset. */
 final class Legacy_Adoption {
 	/** Plugin version this adoption belongs to. */
@@ -45,6 +48,8 @@ final class Legacy_Adoption {
 	 * nor 0 (Free's parking lock).
 	 */
 	public const QUEUE_LOCK_ID = PHP_INT_MAX;
+	/** The recorded-success check's error for an order that is not to be completed, and need not be asked about again. */
+	public const NOT_COMPLETED = 'sutwc_not_completed';
 
 	/**
 	 * The action reference Pro's provider uses for an attempt the old panel started:
@@ -123,10 +128,15 @@ final class Legacy_Adoption {
 			$result = self::with_order_lock(
 				(int) $order_id,
 				static function () use ( $order_id, $ref ) {
-					// Read the order under the lock and repeat the checks on that copy, so a leg a
-					// till recorded meanwhile, or a new attempt, is kept out of the way.
-					$fresh = self::storage_read( (int) $order_id );
-					if ( ! $fresh || self::is_adopted( $ref ) || self::action_ref( $fresh ) !== $ref || 'PENDING' !== strtoupper( (string) $fresh->get_meta( self::META_STATUS ) ) || $fresh->is_paid() || ! $fresh->needs_payment() ) {
+					// Read the order from storage under the lock, past the copy the snapshot cached, and
+					// repeat the checks on it, so a leg a till recorded meanwhile, or a new attempt, is kept
+					// out of the way. An order gone from storage is skipped.
+					try {
+						$fresh = Ledger::instance()->fresh( (int) $order_id );
+					} catch ( Ledger_Persistence_Exception $e ) {
+						return null;
+					}
+					if ( self::is_adopted( $ref ) || self::action_ref( $fresh ) !== $ref || 'PENDING' !== strtoupper( (string) $fresh->get_meta( self::META_STATUS ) ) || $fresh->is_paid() || ! $fresh->needs_payment() ) {
 						return null;
 					}
 					$row = wcpos_pro_adopt_legacy_attempt( $fresh, Settings::GATEWAY_ID, $ref, (string) $fresh->get_total(), $fresh->get_currency() );
@@ -314,72 +324,43 @@ final class Legacy_Adoption {
 	}
 
 	/**
-	 * Complete a recorded success under the order lock: the order is re-read inside it and the
-	 * adopted and paid checks repeated on that copy, so two deliveries, or a delivery racing the
+	 * Complete a recorded success through Pro's host step: under Free's order lock, on a storage read,
+	 * after its paid check, the adopted check and SumUp's lookup run as its prepare; it then claims the
+	 * order for this gateway and calls payment_complete(). Two deliveries, or a delivery racing the
 	 * adoption pass, cannot complete the same order twice or complete one Pro now owns.
 	 *
 	 * @param int         $order_id Order id.
 	 * @param AjaxHandler $handler  The handler that knows SumUp's transaction lookup.
-	 * @return bool|null|\WP_Error Whether the order was completed, null when nothing applied,
-	 *                             or the lock's error.
+	 * @return bool|\WP_Error True when completed here; false when nothing applied (paid, adopted, gone
+	 *                        from storage, or SumUp's answer is final); the lock's or the lookup's
+	 *                        error otherwise (retryable).
 	 */
 	public static function complete_recorded( int $order_id, AjaxHandler $handler ) {
-		return self::with_order_lock(
-			$order_id,
-			static function () use ( $order_id, $handler ) {
-				$fresh = self::storage_read( $order_id );
-				if ( ! $fresh || self::is_adopted_order( $fresh ) ) {
-					return null;
+		$settings = Settings::get_gateway_settings();
+		try {
+			$result = wcpos_pro_complete_order(
+				$order_id,
+				Settings::GATEWAY_ID,
+				! empty( $settings['title'] ) ? $settings['title'] : __( 'SumUp Terminal', 'sumup-terminal-for-woocommerce' ),
+				'', // The order already carries SumUp's client transaction id, the one the lookup matched.
+				static function ( \WC_Order $fresh ) use ( $handler ) {
+					return self::is_adopted_order( $fresh ) ? new \WP_Error( self::NOT_COMPLETED, 'Adopted by WooCommerce POS Pro.' ) : $handler->verify_recorded_attempt( $fresh );
 				}
-				return $handler->complete_recorded_attempt( $fresh );
+			);
+		} catch ( Ledger_Persistence_Exception $e ) {
+			return false;
+		}
+		if ( 'busy' === $result ) {
+			return new \WP_Error( 'wcpos_payment_locked', 'Another payment operation is running on this order.' );
+		}
+		if ( 'completed' === $result ) {
+			$order = wc_get_order( $order_id );
+			if ( $order ) {
+				$order->add_order_note( __( 'Payment completed from the SumUp result for an attempt started on the previous order-pay panel.', 'sumup-terminal-for-woocommerce' ) );
 			}
-		);
-	}
-
-	/**
-	 * Read an order from storage, past this request's caches: a copy cached earlier in the
-	 * request (the adoption snapshot loads every candidate) would still show an order another
-	 * request has paid since as unpaid. Clears the post cache, the HPOS order cache and, when
-	 * HPOS data caching is on, its row and meta caches (the meta directly, since WooCommerce
-	 * skips it when the row delete fails), then re-reads the meta, which the posts store keeps
-	 * in a cache clean_post_cache() leaves alone. As stripe-terminal-for-woocommerce's
-	 * OrderCompletion::reload_order().
-	 *
-	 * @param int $order_id Order id.
-	 */
-	private static function storage_read( int $order_id ): ?\WC_Order {
-		if ( function_exists( 'clean_post_cache' ) ) {
-			clean_post_cache( $order_id );
+			return true;
 		}
-		if ( function_exists( 'wc_get_container' ) && class_exists( \Automattic\WooCommerce\Caches\OrderCache::class ) ) {
-			wc_get_container()->get( \Automattic\WooCommerce\Caches\OrderCache::class )->remove( $order_id );
-		}
-		if (
-			function_exists( 'wc_get_container' )
-			&& class_exists( \Automattic\WooCommerce\Utilities\OrderUtil::class )
-			&& method_exists( \Automattic\WooCommerce\Utilities\OrderUtil::class, 'custom_orders_table_datastore_cache_enabled' )
-			&& \Automattic\WooCommerce\Utilities\OrderUtil::custom_orders_table_datastore_cache_enabled()
-			&& class_exists( \Automattic\WooCommerce\Internal\DataStores\Orders\OrdersTableDataStore::class )
-		) {
-			$data_store = wc_get_container()->get( \Automattic\WooCommerce\Internal\DataStores\Orders\OrdersTableDataStore::class );
-			if ( method_exists( $data_store, 'clear_cached_data' ) ) {
-				$data_store->clear_cached_data( array( $order_id ) );
-			}
-			if ( class_exists( \Automattic\WooCommerce\Internal\DataStores\Orders\OrdersTableDataStoreMeta::class ) ) {
-				$meta_store = wc_get_container()->get( \Automattic\WooCommerce\Internal\DataStores\Orders\OrdersTableDataStoreMeta::class );
-				if ( method_exists( $meta_store, 'clear_cached_data' ) ) {
-					$meta_store->clear_cached_data( array( $order_id ) );
-				}
-			}
-		}
-		$order = wc_get_order( $order_id );
-		if ( ! $order instanceof \WC_Order ) {
-			return null;
-		}
-		if ( method_exists( $order, 'read_meta_data' ) ) {
-			$order->read_meta_data( true );
-		}
-		return $order;
+		return is_wp_error( $result ) && self::NOT_COMPLETED !== $result->get_error_code() ? $result : false;
 	}
 
 	/**
