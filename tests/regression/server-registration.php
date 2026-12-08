@@ -33,7 +33,7 @@ expect( false === Registration::register() && array() === $registered, 'old Pro 
 $requires_calls = array();
 $hooks = array();
 WCPOS\WooCommercePOS\SumUpTerminal\init();
-expect( array( array( '2.0.0', realpath( __DIR__ . '/../../sumup-terminal-for-woocommerce.php' ) ) ) === $requires_calls, 'the gate asks Pro for 2.0.0 and names the plugin file' );
+expect( array( array( '2.0.9', realpath( __DIR__ . '/../../sumup-terminal-for-woocommerce.php' ) ) ) === $requires_calls, 'the gate asks Pro for 2.0.9 and names the plugin file' );
 expect( isset( $hooks['admin_notices'] ) && array() === $registered, 'old Pro gets a notice and no gateway' );
 $supported = true;
 $requires_calls = array();
@@ -53,5 +53,5 @@ $registered = array( array( Settings::GATEWAY_ID, SumUp_Server_Provider::class )
 $supported = false;
 $requires_calls = array();
 call_user_func( $activation );
-expect( 1 === count( $requires_calls ) && '2.0.0' === $requires_calls[0][0] && realpath( __DIR__ . '/../../sumup-terminal-for-woocommerce.php' ) === $requires_calls[0][1], 'activation hook records the Pro requirement after the PHP check' );
+expect( 1 === count( $requires_calls ) && '2.0.9' === $requires_calls[0][0] && realpath( __DIR__ . '/../../sumup-terminal-for-woocommerce.php' ) === $requires_calls[0][1], 'activation hook records the Pro requirement after the PHP check' );
 echo "server-registration ok\n";
