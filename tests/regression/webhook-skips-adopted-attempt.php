@@ -16,6 +16,7 @@ require_once __DIR__ . '/../../includes/Logger.php';
 require_once __DIR__ . '/../../includes/Legacy_Adoption.php';
 require_once __DIR__ . '/../../includes/AjaxHandler.php';
 require_once __DIR__ . '/stubs/order-lock.php';
+require_once __DIR__ . '/stubs/complete-order.php';
 
 if ( ! function_exists( 'wp_doing_ajax' ) ) { function wp_doing_ajax() { return false; } }
 if ( ! function_exists( 'wc_get_logger' ) ) { function wc_get_logger() { return new class() { public function error( $m, $c = array() ) {} public function info( $m, $c = array() ) {} public function debug( $m, $c = array() ) {} }; } }

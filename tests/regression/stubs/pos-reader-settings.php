@@ -31,6 +31,8 @@ function delete_transient( $key ) { unset( $GLOBALS['transients'][ $key ] ); }
 function enable_pro() {
 	function wcpos_pro_requires( $version ) { return $GLOBALS['pro']; }
 	function wcpos_pro_register_server_provider( $id, $class ) {}
+	// Pro's reader-settings writer (Reader_Curation::save()): each call is recorded.
+	function wcpos_pro_save_reader_settings( string $gateway_id, array $values, bool $overwrite = true ): void { $GLOBALS['reader_saves'][] = array( $gateway_id, $values, $overwrite ); }
 	$GLOBALS['pro'] = true;
 }
 class SettingsReaders extends ServerReaders {
